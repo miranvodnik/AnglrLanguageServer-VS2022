@@ -133,12 +133,17 @@ namespace AnglrLangExtension
     }
     public class PDAStackCellComparer : IComparer<AnglrDebuggerGetPDAStackCell>
     {
+        public bool CompareStates {  get; set; }
+        public PDAStackCellComparer (bool compareStates = true) => CompareStates = compareStates;
         public int Compare (AnglrDebuggerGetPDAStackCell x, AnglrDebuggerGetPDAStackCell y)
         {
-            if (x.Code != y.Code)
-                return x.Code - y.Code;
-            if (x.State != y.State)
-                return x.State - y.State;
+            if(CompareStates)
+            {
+                if (x.Code != y.Code)
+                    return x.Code - y.Code;
+                if (x.State != y.State)
+                    return x.State - y.State;
+            }
             if ((AnglrTuple) x.StartSpan < (AnglrTuple) y.StartSpan)
                 return -1;
             if ((AnglrTuple) x.StartSpan > (AnglrTuple) y.StartSpan)

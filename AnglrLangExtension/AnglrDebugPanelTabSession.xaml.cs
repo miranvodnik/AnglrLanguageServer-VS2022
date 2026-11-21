@@ -16,6 +16,7 @@ using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Classification;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Formatting;
+using Microsoft.VisualStudio.Text.Operations;
 using Microsoft.VisualStudio.Text.Outlining;
 using Microsoft.VisualStudio.Text.Projection;
 using Microsoft.VisualStudio.Text.Tagging;
@@ -73,6 +74,11 @@ namespace AnglrLangExtension
     public class TabItemsSet : Dictionary<int, TabItem> { }
     public class AdornmentItems : Dictionary<int, UIElement> { }
     public class AnglrPdaStackCells : List<AnglrDebuggerGetPDAStackCell> { }
+    public class AnglrPdaStateList : List<(int stackId, int state)> { }
+    public class AnglrPdaStackCellSet : SortedDictionary<AnglrDebuggerGetPDAStackCell, AnglrPdaStateList>
+    {
+        public AnglrPdaStackCellSet () : base (new PDAStackCellComparer (false)) { }
+    }
 
     [Export (typeof (IWpfTextViewMarginProvider))]
     [Name (PdaOutliningMargin.MarginName)]
@@ -156,7 +162,7 @@ namespace AnglrLangExtension
         {
             Logger?.InfoLine ($"PDA outlining margin: snapshot changed");
             PDASnapshotResponse = e as AnglrDebuggerGetPDASnapshotResponse;
-            Redraw (SourceView.TextBuffer.CurrentSnapshot);
+            //Redraw (SourceView.BufferGraph.TopBuffer.CurrentSnapshot);
         }
 
         public IEnumerable<AnglrSelection> GetSpans (ITextSnapshot snapshot)
@@ -192,66 +198,74 @@ namespace AnglrLangExtension
 
         private void Redraw (ITextSnapshot snapshot)
         {
-            MarginControl.Clear ();
-            layer.RemoveAllAdornments ();
-            Logger?.DebugLine ($"*** CREATE VISUALS ***");
-            GeneralTransform transform = SourceView.VisualElement.TransformToVisual (MarginControl);
-            if (transform == null)
+            try
             {
-                Logger?.ErrorLine ($"cannot access transform");
-                return;
-            }
-            IWpfTextViewLineCollection textViewLines = SourceView.TextViewLines;
-            snapshot = SourceView.TextBuffer.CurrentSnapshot;
-            int firstLineNr = snapshot.GetLineNumberFromPosition (textViewLines.FormattedSpan.Start);
-            int lineCount = textViewLines.Count;
-
-            foreach (var stack in PDASnapshotResponse?.PDAStackSet)
-            {
-                double reservedHeight = 17.0;
-                int spanLineNr = -1;
-                foreach (var cell in stack.PDAStackCells)
+                MarginControl.Clear ();
+                layer.RemoveAllAdornments ();
+                Logger?.DebugLine ($"*** CREATE VISUALS ***");
+                GeneralTransform transform = SourceView.VisualElement.TransformToVisual (MarginControl);
+                if (transform == null)
                 {
-                    (int lineno, int column) StartSpan = cell.StartSpan;
-                    (int lineno, int column) EndSpan = cell.EndSpan;
-                    Logger?.DebugLine ($"\tspan: {StartSpan} - {EndSpan}");
-
-                    if (EndSpan.lineno < firstLineNr)
-                        continue;
-                    if (firstLineNr + lineCount < StartSpan.lineno)
-                        continue;
-
-                    int lineNr = Math.Max (0, StartSpan.lineno - firstLineNr);
-                    IWpfTextViewLine line = textViewLines [lineNr];
-                    ITextSnapshotLine startSnapshotLine = snapshot.GetLineFromLineNumber (StartSpan.lineno);
-                    ITextSnapshotLine endSnapshotLine = snapshot.GetLineFromLineNumber (EndSpan.lineno);
-                    SnapshotPoint startSnapshotPoint = startSnapshotLine.Start + StartSpan.column;
-                    SnapshotPoint endSnapshotPoint = endSnapshotLine.Start + EndSpan.column;
-                    SnapshotSpan snapshotSpan = new SnapshotSpan (startSnapshotPoint, endSnapshotPoint);
-                    Geometry geometry = textViewLines.GetLineMarkerGeometry (snapshotSpan);
-
-                    var adornment = new PDAStateAdornment (this, cell, geometry);
-
-                    if (StartSpan.lineno > spanLineNr)
-                    {
-                        spanLineNr = StartSpan.lineno;
-                        reservedHeight = 0;
-                    }
-
-                    Point offset = transform.Transform (new Point (0.0, line.Top + reservedHeight - SourceView.ViewportTop));
-                    adornment.Glyph.Offset = new Vector (0.0, offset.Y);
-                    MarginControl.AddVisual (adornment.Glyph);
-
-                    reservedHeight += PdaSpaceTagger.ReservedHeight;
-
-                    if (geometry != null)
-                    {
-                        Canvas.SetLeft (adornment, geometry.Bounds.Left);
-                        Canvas.SetTop (adornment, geometry.Bounds.Top);
-                        layer.AddAdornment (AdornmentPositioningBehavior.ViewportRelative, snapshotSpan, null, adornment, null);
-                    }
-
+                    Logger?.ErrorLine ($"cannot access transform");
+                    return;
                 }
+                IWpfTextViewLineCollection textViewLines = SourceView.TextViewLines;
+                ITextSnapshot textSnapshot = textViewLines.FormattedSpan.Snapshot;
+                int firstLineNr = snapshot.GetLineNumberFromPosition (textViewLines.FormattedSpan.Start);
+                int lineCount = textViewLines.Count;
+
+                foreach (var stack in PDASnapshotResponse?.PDAStackSet)
+                {
+                    double reservedHeight = 17.0;
+                    int spanLineNr = -1;
+                    foreach (var cell in stack.PDAStackCells)
+                    {
+                        (int lineno, int column) StartSpan = cell.StartSpan;
+                        (int lineno, int column) EndSpan = cell.EndSpan;
+                        Logger?.DebugLine ($"\tspan: {StartSpan} - {EndSpan}");
+
+                        if (EndSpan.lineno < firstLineNr)
+                            continue;
+                        if (firstLineNr + lineCount < StartSpan.lineno)
+                            continue;
+
+                        int lineNr = Math.Max (0, StartSpan.lineno - firstLineNr);
+                        IWpfTextViewLine line = textViewLines [lineNr];
+                        ITextSnapshotLine startSnapshotLine = snapshot.GetLineFromLineNumber (StartSpan.lineno);
+                        ITextSnapshotLine endSnapshotLine = snapshot.GetLineFromLineNumber (EndSpan.lineno);
+                        SnapshotPoint startSnapshotPoint = startSnapshotLine.Start + StartSpan.column;
+                        SnapshotPoint endSnapshotPoint = endSnapshotLine.Start + EndSpan.column;
+                        SnapshotSpan snapshotSpan = new SnapshotSpan (startSnapshotPoint, endSnapshotPoint);
+                        snapshotSpan = snapshotSpan.TranslateTo (textSnapshot, SpanTrackingMode.EdgeInclusive);
+                        Geometry geometry = textViewLines.GetLineMarkerGeometry (snapshotSpan);
+
+                        var adornment = new PDAStateAdornment (this, cell, geometry);
+
+                        if (StartSpan.lineno > spanLineNr)
+                        {
+                            spanLineNr = StartSpan.lineno;
+                            reservedHeight = 0;
+                        }
+
+                        Point offset = transform.Transform (new Point (0.0, line.Top + reservedHeight - SourceView.ViewportTop));
+                        adornment.Glyph.Offset = new Vector (0.0, offset.Y);
+                        MarginControl.AddVisual (adornment.Glyph);
+
+                        reservedHeight += PdaSpaceTagger.ReservedHeight;
+
+                        if (geometry != null)
+                        {
+                            Canvas.SetLeft (adornment, geometry.Bounds.Left);
+                            Canvas.SetTop (adornment, geometry.Bounds.Top);
+                            layer.AddAdornment (AdornmentPositioningBehavior.ViewportRelative, snapshotSpan, null, adornment, null);
+                        }
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger?.ErrorLine (ex, $"Redraw failed");
             }
         }
     }
@@ -440,22 +454,22 @@ namespace AnglrLangExtension
             SourceView.Properties.TryGetProperty<AnglrDebugPanelTabSession> ("AnglrDebugPanelTabSession", out var anglrDebugPanelTabSession);
             if ((AnglrDebugPanel = anglrDebugPanelTabSession) != null)
             {
-                Logger?.InfoLine ($"created PDA cpace negotiating adornment, granted access to AnglrDebugPanelTabSession instance");
+                Logger?.InfoLine ($"created PDA space negotiating adornment, granted access to AnglrDebugPanelTabSession instance");
                 AnglrDebugPanel.SnapshotChanged += AnglrDebugPanel_SnapshotChanged;
             }
             else
-                Logger?.WarnLine ($"created PDA cpace negotiating adornment, cannot access AnglrDebugPanelTabSession instance");
+                Logger?.WarnLine ($"created PDA space negotiating adornment, cannot access AnglrDebugPanelTabSession instance");
         }
 
         private void OnLayoutChanged (object sender, TextViewLayoutChangedEventArgs e)
         {
-            Logger?.InfoLine ($"PDA cpace negotiating adornment: layout changed");
+            Logger?.InfoLine ($"PDA space negotiating adornment: layout changed");
             //Redraw (e.NewSnapshot);
         }
 
         private void AnglrDebugPanel_SnapshotChanged (object sender, EventArgs e)
         {
-            Logger?.InfoLine ($"PDA cpace negotiating adornment: snapshot changed");
+            Logger?.InfoLine ($"PDA space negotiating adornment: snapshot changed");
             //Redraw (SourceView.TextBuffer.CurrentSnapshot);
         }
 
@@ -467,11 +481,11 @@ namespace AnglrLangExtension
                 SourceView.Properties.TryGetProperty<AnglrDebugPanelTabSession> ("AnglrDebugPanelTabSession", out var anglrDebugPanelTabSession);
                 if ((AnglrDebugPanel = anglrDebugPanelTabSession) != null)
                 {
-                    Logger?.InfoLine ($"created PDA cpace negotiating adornment, granted access to AnglrDebugPanelTabSession instance");
+                    Logger?.InfoLine ($"created PDA space negotiating adornment, granted access to AnglrDebugPanelTabSession instance");
                     AnglrDebugPanel.SnapshotChanged += AnglrDebugPanel_SnapshotChanged;
                 }
                 else
-                    Logger?.WarnLine ($"created PDA cpace negotiating adornment, cannot access AnglrDebugPanelTabSession instance");
+                    Logger?.WarnLine ($"created PDA space negotiating adornment, cannot access AnglrDebugPanelTabSession instance");
             }
             ITextSnapshot snapshot = TextBuffer.CurrentSnapshot;
             foreach (var stack in AnglrDebugPanel?.GetPDASnapshotResponse?.PDAStackSet)
@@ -591,12 +605,18 @@ namespace AnglrLangExtension
 
     internal class PDAStackCellEqualityComparer : IEqualityComparer<AnglrDebuggerGetPDAStackCell>
     {
+        public bool CompareStates { get; set; }
+        public PDAStackCellEqualityComparer (bool compareStates = true) => CompareStates = compareStates;
         public bool Equals (AnglrDebuggerGetPDAStackCell x, AnglrDebuggerGetPDAStackCell y)
         {
-            if (x.State != y.State)
+            if (CompareStates)
+            {
+                if (x.State != y.State)
+                    return false;
+            }
+            if ((x.StartSpan != y.StartSpan) || (x.EndSpan != y.EndSpan))
                 return false;
-            if (x.StartSpan != y.StartSpan)
-                return false;
+
             return true;
         }
 
@@ -608,6 +628,14 @@ namespace AnglrLangExtension
     /// </summary>
     public partial class AnglrDebugPanelTabSession : UserControl, IAnglrClientSideDebugger
     {
+        public static readonly string [] PredefinedViewRoles = new string []
+        {
+                PredefinedTextViewRoles.Document,
+                PredefinedTextViewRoles.Structured,
+                PredefinedTextViewRoles.Interactive,
+                PredefinedTextViewRoles.Analyzable,
+                PredefinedTextViewRoles.Zoomable
+        };
         public int MagicNumber { get; private set; }
         public AnglrLangDictionaryItem DictionaryItem { get; private set; }
         public JsonRpc Rpc { get; set; }
@@ -620,9 +648,11 @@ namespace AnglrLangExtension
         private TabItemsSet tabItems;
         private AdornmentItems adornmentItems;
         private ITextBuffer TextBuffer { get; }
+        private IProjectionBuffer ProjectionBuffer { get; }
         private IWpfTextView WpfTextView { get; }
         private IWpfTextViewHost WpfTextViewHost { get; }
         private UIElement UIElement { get; }
+        private IEditorOperations EditorOperations { get; }
         private bool AutoScroll { get; }
 
         private readonly IAdornmentLayer layer;
@@ -658,7 +688,25 @@ namespace AnglrLangExtension
 
             TextBuffer.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
 
-            WpfTextView = anglrLangService?.TextEditorFactoryService?.CreateTextView (TextBuffer);
+            foreach (var role in anglrLangService?.TextEditorFactoryService?.DefaultRoles)
+            {
+                Logger?.InfoLine ($"default role: {role}");
+            }
+
+            ITextSnapshot snapshot = TextBuffer.CurrentSnapshot;
+            var whole = new SnapshotSpan (snapshot, 0, snapshot.Length);
+            var span = snapshot.CreateTrackingSpan (whole, SpanTrackingMode.EdgeInclusive);
+            ProjectionBuffer = anglrLangService?.ProjectionBufferFactoryService.CreateProjectionBuffer
+            (
+                null,
+                new List<Object> { span },
+                ProjectionBufferOptions.None,
+                TextBuffer.ContentType
+            );
+
+            var roles = anglrLangService?.TextEditorFactoryService?.CreateTextViewRoleSet (PredefinedViewRoles);
+
+            WpfTextView = anglrLangService?.TextEditorFactoryService?.CreateTextView (ProjectionBuffer, roles);
             WpfTextView.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
             WpfTextView.LayoutChanged += WpfTextView_LayoutChanged;
             WpfTextViewHost = anglrLangService?.TextEditorFactoryService?.CreateTextViewHost (WpfTextView, true);
@@ -671,7 +719,8 @@ namespace AnglrLangExtension
 
             this.layer = WpfTextView.GetAdornmentLayer ("PdaCellAdornment");
 
-            // Create the pen and brush to color the box behind the a's
+            EditorOperations = anglrLangService?.EditorOperationsFactoryService.GetEditorOperations (WpfTextView);
+
             this.brush = new SolidColorBrush (Color.FromArgb (0x20, 0x00, 0x00, 0xff));
             this.brush.Freeze ();
 
@@ -682,6 +731,11 @@ namespace AnglrLangExtension
 
             AutoScroll = true;
 
+            CreateElisionBuffer (anglrLangService);
+        }
+
+        private void CreateElisionBuffer (IAnglrLangService anglrLangService)
+        {
             var projectionBufferFactoryService = anglrLangService?.ProjectionBufferFactoryService;
             if (projectionBufferFactoryService != null)
             {
@@ -696,10 +750,27 @@ namespace AnglrLangExtension
                         new NormalizedSnapshotSpanCollection (whole),
                         ElisionBufferOptions.FillInMappingMode
                     );
+                    SnapshotSpan snapshotSpan = new SnapshotSpan (TextBuffer.CurrentSnapshot, 0, TextBuffer.CurrentSnapshot.Length);
+                    IProjectionBuffer projectionBuffer = projectionBufferFactoryService?.CreateProjectionBuffer
+                    (
+                        null,
+                        new List<Object> { TextBuffer.CurrentSnapshot.CreateTrackingSpan (whole, SpanTrackingMode.EdgeInclusive) },
+                        ProjectionBufferOptions.None
+                    );
+                    foreach (var ss in projectionBuffer.CurrentSnapshot.SourceSnapshots)
+                    {
+                        foreach (var line in ss.Lines)
+                        {
+                        }
+                    }
                     if (elisionBuffer != null)
                         Logger?.InfoLine ($"elision buffer created");
                     else
                         Logger?.InfoLine ($"elision buffer not created");
+                    if (projectionBuffer != null)
+                        Logger?.InfoLine ($"projection buffer created");
+                    else
+                        Logger?.InfoLine ($"projection buffer not created");
                 }
             }
             else
@@ -892,14 +963,7 @@ namespace AnglrLangExtension
 
                 Dictionary<int, AnglrPDAViableSet> viableSets = new Dictionary<int, AnglrPDAViableSet> ();
 
-                foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
-                {
-                    int lineNr = -1;
-                    foreach (var cell in stack.PDAStackCells)
-                    {
-
-                    }
-                }
+                AnalyzePdaStateSpans ();
 
                 foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
                 {
@@ -1007,6 +1071,70 @@ namespace AnglrLangExtension
             }
         }
 
+        private void AnalyzePdaStateSpans ()
+        {
+            AnglrPdaStackCells commonCells = new AnglrPdaStackCells ();
+            AnglrPdaStackCellSet otherCells = new AnglrPdaStackCellSet ();
+            PDAStackCellEqualityComparer comparer = new PDAStackCellEqualityComparer ();
+            AnglrDebuggerGetPDAStack [] PDAStackSet = GetPDASnapshotResponse.PDAStackSet;
+            int pdaStackSetSize = PDAStackSet.Length;
+            if (pdaStackSetSize <= 0)
+                return;
+
+            int prefixLength = PDAStackSet [0].PDAStackCells.Length;
+            int maxLength = PDAStackSet [0].PDAStackCells.Length;
+            for (int i = 0; i < pdaStackSetSize; ++i)
+            {
+                AnglrDebuggerGetPDAStack stacki = PDAStackSet [i];
+                if (stacki.PDAStackCells.Length > maxLength)
+                    maxLength = stacki.PDAStackCells.Length;
+                for (int j = i + 1; j < pdaStackSetSize; ++j)
+                {
+                    int length;
+                    AnglrDebuggerGetPDAStack stackj = PDAStackSet [j];
+                    for (length = 0; (length < stacki.PDAStackCells.Length) && (length < stackj.PDAStackCells.Length); ++length)
+                    {
+                        AnglrDebuggerGetPDAStackCell celli = stacki.PDAStackCells [length];
+                        AnglrDebuggerGetPDAStackCell cellj = stackj.PDAStackCells [length];
+                        if (!comparer.Equals (celli, cellj))
+                            break;
+                    }
+                    if (length < prefixLength)
+                        prefixLength = length;
+                }
+            }
+
+            if (maxLength != prefixLength)
+                Logger?.InfoLine ($"common prefix length = {prefixLength}, max length = {maxLength}, stack set size = {pdaStackSetSize}");
+
+            for (int i = 0; i < prefixLength; ++i)
+                commonCells.Add (PDAStackSet [0].PDAStackCells [i]);
+
+            for (int i = 0; i < pdaStackSetSize; ++i)
+            {
+                AnglrDebuggerGetPDAStack stack = PDAStackSet [i];
+                for (int j = prefixLength; j < stack.PDAStackCells.Length; ++j)
+                {
+                    AnglrDebuggerGetPDAStackCell cell = stack.PDAStackCells [j];
+                    if (!otherCells.TryGetValue (cell, out var states))
+                        otherCells [cell] = states = new AnglrPdaStateList ();
+                    states.Add ((stack.PDAStackId, cell.State));
+                }
+            }
+
+            Logger?.InfoLine ($"common spans:");
+            foreach (var cell in commonCells)
+                Logger?.InfoLine ($"\t{cell.StartSpan} - {cell.EndSpan}");
+            Logger?.InfoLine ($"other spans:");
+            foreach (var cell in otherCells.Keys)
+            {
+                var states = otherCells [cell];
+                Logger?.InfoLine ($"\t{cell.StartSpan} - {cell.EndSpan}");
+                foreach (var state in states)
+                    Logger?.InfoLine ($"\t\t{state.stackId}, {state.state}");
+            }
+        }
+
         private void AppendText (string text)
         {
             using (var edit = TextBuffer.CreateEdit ())
@@ -1018,13 +1146,20 @@ namespace AnglrLangExtension
                 edit.Apply ();
             }
 
+            ITextSnapshot snapshot = TextBuffer.CurrentSnapshot;
+            var whole = new SnapshotSpan (snapshot, 0, snapshot.Length);
+            var span = snapshot.CreateTrackingSpan (whole, SpanTrackingMode.EdgeInclusive);
+
+            ProjectionBuffer.ReplaceSpans (0, 1, new List<Object> { span }, EditOptions.None, null);
+
             if (AutoScroll)
             {
-                var point = new SnapshotPoint (TextBuffer.CurrentSnapshot, TextBuffer.CurrentSnapshot.Length);
+                var point = new SnapshotPoint (ProjectionBuffer.CurrentSnapshot, ProjectionBuffer.CurrentSnapshot.Length);
                 WpfTextView.Caret.MoveTo (point);
                 WpfTextView.DisplayTextLineContainingBufferPosition (point, 0.0, ViewRelativePosition.Bottom);
             }
         }
+
         private async Task<AnglrPDAViableSet> AnalyzePDAStack (AnglrDebuggerGetPDAStack stack)
         {
             int counter = 0;

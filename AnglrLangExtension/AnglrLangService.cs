@@ -9,6 +9,7 @@ using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
+using Microsoft.VisualStudio.Text.Operations;
 using Microsoft.VisualStudio.Text.Outlining;
 using Microsoft.VisualStudio.Text.Projection;
 using Microsoft.VisualStudio.Utilities;
@@ -37,8 +38,8 @@ namespace AnglrLangExtension
 
     public delegate Task AnglrProjectItemCallback (string fileName, AnglrItemOperation operation);
 
-    [Export(typeof(IAnglrLangService))]
-    [PartCreationPolicy(CreationPolicy.Shared)]
+    [Export (typeof (IAnglrLangService))]
+    [PartCreationPolicy (CreationPolicy.Shared)]
     public sealed class AnglrLangService : SAnglrLangService, IAnglrLangService
     {
         private HashSet<string> openAnglrFiles = new HashSet<string> ();
@@ -51,6 +52,7 @@ namespace AnglrLangExtension
         public IContentTypeRegistryService ContentTypeRegistryService { get; }
         public IOutliningManagerService OutliningManagerService { get; }
         public IProjectionBufferFactoryService ProjectionBufferFactoryService { get; }
+        public IEditorOperationsFactoryService EditorOperationsFactoryService { get; }
 
         public IAnglrLogger AnglrLogger { get; private set; }
 
@@ -70,7 +72,8 @@ namespace AnglrLangExtension
             TextBufferFactoryService = ComponentModel?.GetService<ITextBufferFactoryService> ();
             ContentTypeRegistryService = ComponentModel?.GetService<IContentTypeRegistryService> ();
             OutliningManagerService = ComponentModel?.GetService<IOutliningManagerService> ();
-            ProjectionBufferFactoryService = ComponentModel?.GetService<IProjectionBufferFactoryService>();
+            ProjectionBufferFactoryService = ComponentModel?.GetService<IProjectionBufferFactoryService> ();
+            EditorOperationsFactoryService = ComponentModel?.GetService<IEditorOperationsFactoryService> ();
         }
 
         public async Task InitializeAsync (CancellationToken cancellationToken)
@@ -189,21 +192,21 @@ namespace AnglrLangExtension
                 {
                     switch (document.Kind)
                     {
-                        case VSConstants.ItemTypeGuid.PhysicalFile_string:
-                        {
-                            string fileName = document.FileNames [0];
-                            string extstr = Path.GetExtension (fileName);
-                            if ((extstr != null) && (extstr == extension))
-                                func (fileName, AnglrItemOperation.Get);
-                        }
+                    case VSConstants.ItemTypeGuid.PhysicalFile_string:
+                    {
+                        string fileName = document.FileNames [0];
+                        string extstr = Path.GetExtension (fileName);
+                        if ((extstr != null) && (extstr == extension))
+                            func (fileName, AnglrItemOperation.Get);
+                    }
+                    break;
+                    case VSConstants.ItemTypeGuid.PhysicalFolder_string:
+                        FindAllProjectItems (document.ProjectItems, func, extension);
                         break;
-                        case VSConstants.ItemTypeGuid.PhysicalFolder_string:
-                            FindAllProjectItems (document.ProjectItems, func, extension);
-                            break;
-                        case VSConstants.CLSID.MiscellaneousFilesProject_string:
-                            break;
-                        default:
-                            break;
+                    case VSConstants.CLSID.MiscellaneousFilesProject_string:
+                        break;
+                    default:
+                        break;
                     }
                 }
             }
@@ -273,6 +276,7 @@ namespace AnglrLangExtension
         IContentTypeRegistryService ContentTypeRegistryService { get; }
         IOutliningManagerService OutliningManagerService { get; }
         IProjectionBufferFactoryService ProjectionBufferFactoryService { get; }
+        IEditorOperationsFactoryService EditorOperationsFactoryService { get; }
         IAnglrLogger AnglrLogger { get; }
         AnglrDetailsWindow CreateDetailsWindowInstance (UIElement content, string caption, Func<AnglrDetailsWindow, UIElement, IAnglrLangService, bool> init);
         Task<AnglrGetGetHierarchyItemResult> InvokeGetHierarchy (AnglrGetGetHierarchyItemParams request);
