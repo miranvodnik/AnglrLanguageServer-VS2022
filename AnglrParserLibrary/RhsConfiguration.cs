@@ -9,7 +9,7 @@ namespace AnglrLibrary
 	[Serializable]
 	public class RhsConfiguration
 	{
-        internal RhsConfiguration (RhsProduction p_rhsProduction, rhsenumerator p_rhsIterator, bool create = true)
+        public RhsConfiguration (RhsProduction p_rhsProduction, rhsenumerator p_rhsIterator, bool create = true)
 		{
 			m_rhsProduction = p_rhsProduction;
 			m_rhsIterator = p_rhsIterator;

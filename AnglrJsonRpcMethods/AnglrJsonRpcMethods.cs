@@ -397,6 +397,50 @@ namespace AnglrJsonRpcMethods
     }
 
     /// <summary>
+    /// AnglrGetPdaSnapshotRequest
+    /// </summary>
+    [Obfuscation (Exclude = true)]
+    [DataContract]
+    public class AnglrGetPdaSnapshotRequest
+    {
+        [DataMember (Name = "textDocument")] public TextDocumentIdentifier TextDocument { get; set; }
+        [DataMember (Name = "magicNr")] public int MagicNr { get; set; }
+        [DataMember (Name = "stackInfos")] public AnglrGetPdaSnapshotStackRequestInfo [] StackInfos { get; set; }
+    }
+
+    /// <summary>
+    /// AnglrGetPdaSnapshotStackRequestInfo
+    /// </summary>
+    [Obfuscation (Exclude = true)]
+    [DataContract]
+    public class AnglrGetPdaSnapshotStackRequestInfo
+    {
+        [DataMember (Name = "stackNumber")] public int StackNumber { get; set; }
+        [DataMember (Name = "stateNumbers")] public int [] StateNumbers { get; set; }
+    }
+
+    /// <summary>
+    /// AnglrGetPdaSnapshotResponse
+    /// </summary>
+    [Obfuscation (Exclude = true)]
+    [DataContract]
+    public class AnglrGetPdaSnapshotResponse
+    {
+        [DataMember (Name = "stackInfos")] public AnglrGetPdaSnapshotStackResponseInfo [] StackInfos { get; set; }
+    }
+
+    /// <summary>
+    /// AnglrGetPdaSnapshotStackResponseInfo
+    /// </summary>
+    [Obfuscation (Exclude = true)]
+    [DataContract]
+    public class AnglrGetPdaSnapshotStackResponseInfo
+    {
+        [DataMember (Name = "stackNumber")] public int StackNumber { get; set; }
+        [DataMember (Name = "jsonData")] public string JsonData { get; set; }
+    }
+
+    /// <summary>
     /// AnglrGetItemNavigationInfoRequest
     /// </summary>
     [Obfuscation (Exclude = true)]
@@ -466,6 +510,7 @@ namespace AnglrJsonRpcMethods
         public const string AnglrGetParserStateLinkName = "AnglrGetParserStateLink";
         public const string AnglrGetParserSyntaxRuleName = "AnglrGetParserSyntaxRule";
         public const string AnglrGetParserSyntaxRulesName = "AnglrGetParserSyntaxRules";
+        public const string AnglrGetPdaSnapshotName = "AnglrGetPdaSnapshot";
         public const string AnglrGetParserMagicNumberName = "AnglrGetParserMagicNumber";
         public const string AnglrGetSyntaxTreeName = "AnglrGetSyntaxTree";
         public const string AnglrGetItemNavigationInfoName = "AnglrGetItemNavigationInfo";
@@ -494,6 +539,8 @@ namespace AnglrJsonRpcMethods
             new LspRequest<AnglrGetParserSyntaxRuleParams, AnglrGetParserSyntaxRuleResult> (AnglrGetParserSyntaxRuleName);
         public static readonly LspRequest<AnglrGetParserSyntaxRulesParams, AnglrGetParserSyntaxRulesResult> AnglrGetParserSyntaxRules =
             new LspRequest<AnglrGetParserSyntaxRulesParams, AnglrGetParserSyntaxRulesResult> (AnglrGetParserSyntaxRulesName);
+        public static readonly LspRequest<AnglrGetPdaSnapshotRequest, AnglrGetPdaSnapshotResponse> AnglrGetPdaSnapshot =
+            new LspRequest<AnglrGetPdaSnapshotRequest, AnglrGetPdaSnapshotResponse> (AnglrGetPdaSnapshotName);
         public static readonly LspRequest<AnglrGetItemNavigationInfoRequest, AnglrGetItemNavigationInfoResponse> AnglrGetItemNavigationInfo =
             new LspRequest<AnglrGetItemNavigationInfoRequest, AnglrGetItemNavigationInfoResponse> (AnglrGetItemNavigationInfoName);
         public static readonly LspRequest<AnglrGetCompileFragmentRequest, AnglrGetCompileFragmentResponse> AnglrGetCompileFragment =

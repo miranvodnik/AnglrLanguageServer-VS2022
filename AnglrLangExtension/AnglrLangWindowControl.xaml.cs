@@ -1659,7 +1659,7 @@ namespace AnglrLangExtension
                 Text += $"<tr><td>Transition</td><td>goto</td></tr>";
 
             AnglrGetParserStateSymbolTokenData anglrGetParserStateSymbolTokenData = getParserStateItemResult.SymbolToken;
-            if (anglrGetParserStateSymbolTokenData.Declarator == 18)
+            if (anglrGetParserStateSymbolTokenData.Declarator == (int) AnglrClassificationType.TerminalName)
                 Text += $"<tr><td>Symbol</td><td><span class=\"terminal-symbol\">{WebUtility.HtmlEncode ((anglrGetParserStateSymbolTokenData.Synonym != null) ? anglrGetParserStateSymbolTokenData.Synonym : anglrGetParserStateSymbolTokenData.Name)}</td></tr></span>";
             else
                 Text += $"<tr><td>Symbol</td><td><span class=\"non-terminal-symbol\">{WebUtility.HtmlEncode (anglrGetParserStateSymbolTokenData.Name)}</td></tr></span>";
@@ -1692,7 +1692,7 @@ namespace AnglrLangExtension
                         {
                             if (index++ == position)
                                 Text += $" &bull;";
-                            if (symbolTokenData.Declarator == 18)
+                            if (symbolTokenData.Declarator == (int) AnglrClassificationType.TerminalName)
                                 Text += $" <span class=\"terminal-symbol\">{WebUtility.HtmlEncode ((symbolTokenData.Synonym != null) ? symbolTokenData.Synonym : symbolTokenData.Name)}</span>";
                             else
                                 Text += $" <span class=\"non-terminal-symbol\">{WebUtility.HtmlEncode (symbolTokenData.Name)}</span>";
@@ -1722,7 +1722,7 @@ namespace AnglrLangExtension
                             Text += $"<td>&bull;";
                             foreach (AnglrGetParserStateSymbolTokenData symbolTokenData in stateProductionData.RhsNodeSet)
                             {
-                                if (symbolTokenData.Declarator == 18)
+                                if (symbolTokenData.Declarator == (int) AnglrClassificationType.TerminalName)
                                     Text += $" <span class=\"terminal-symbol\">{WebUtility.HtmlEncode ((symbolTokenData.Synonym != null) ? symbolTokenData.Synonym : symbolTokenData.Name)}</span>";
                                 else
                                     Text += $" <span class=\"non-terminal-symbol\">{WebUtility.HtmlEncode (symbolTokenData.Name)}</span>";
@@ -1783,7 +1783,7 @@ namespace AnglrLangExtension
                         Text += $"<td>";
                         foreach (AnglrGetParserStateSymbolTokenData symbolTokenData in productionData.RhsNodeSet)
                         {
-                            if (symbolTokenData.Declarator == 18)
+                            if (symbolTokenData.Declarator == (int) AnglrClassificationType.TerminalName)
                                 Text += $" <span class=\"terminal-symbol\">{WebUtility.HtmlEncode ((symbolTokenData.Synonym != null) ? symbolTokenData.Synonym : symbolTokenData.Name)}</span>";
                             else
                                 Text += $" <span class=\"non-terminal-symbol\">{WebUtility.HtmlEncode (symbolTokenData.Name)}</span>";

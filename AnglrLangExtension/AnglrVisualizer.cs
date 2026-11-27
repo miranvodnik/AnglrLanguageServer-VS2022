@@ -2528,7 +2528,7 @@ namespace AnglrLangExtension
                             foreach (var rhsNode in production.RhsNodeSet)
                             {
                                 AnglrDrawingVisual drawing = null;
-                                if (rhsNode.Declarator == 18)
+                                if (rhsNode.Declarator == (int) AnglrClassificationType.TerminalName)
                                 {
                                     if ((rhsNode.Synonym != null) && (rhsNode.Synonym.Length > 0))
                                         drawing = DrawConstantSymbol (rhsNode.Synonym, index++);
@@ -2741,6 +2741,7 @@ namespace AnglrLangExtension
                     if (!reducedSet.Add (coreTransition))
                         continue;
                 }
+                int iterations = 0;
                 int changes;
                 while (true)
                 {
@@ -2771,6 +2772,8 @@ namespace AnglrLangExtension
                         if (reducedSet.Add (transition))
                             ++changes;
                     if (changes <= 0)
+                        break;
+                    if (++iterations > 100)
                         break;
                 }
                 foreach (var transition in reducedSet)
@@ -3409,7 +3412,7 @@ namespace AnglrLangExtension
             foreach (var rhsNode in transitionInfo.Production.RhsNodeSet)
             {
                 AnglrGetParserStateItemResult stateInfo = (index < count) ? transitionInfo.PDAStates [index++] : null;
-                if (rhsNode.Declarator == 18)
+                if (rhsNode.Declarator == (int) AnglrClassificationType.TerminalName)
                 {
                     if ((rhsNode.Synonym != null) && (rhsNode.Synonym.Length > 0))
                         drawing = new AnglrPDAConstantSymbolDrawing (logger, transitionInfo, stateInfo, rhsNode);

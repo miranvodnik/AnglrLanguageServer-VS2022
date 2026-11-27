@@ -921,6 +921,17 @@ namespace AnglrLSPServerProcess
             return docCtx.AnglrGetParserSyntaxRules (this, anglrGetParserSyntaxRulesParams);
         }
 
+        [JsonRpcMethod (AnglrMethods.AnglrGetPdaSnapshotName)]
+        public AnglrGetPdaSnapshotResponse AnglrGetPdaSnapshot (JToken arg)
+        {
+            Log (MessageType.Log, $"{AnglrMethods.AnglrGetPdaSnapshotName}, jtoken = {arg.ToString ()}");
+            AnglrGetPdaSnapshotRequest anglrGetPdaSnapshotRequest = arg.ToObject<AnglrGetPdaSnapshotRequest> ();
+            AnglrDocContext docCtx = anglrDocDictionary.Find (new AnglrDocDictionaryKey<Uri, int> (anglrGetPdaSnapshotRequest.TextDocument.Uri, 0));
+            if (docCtx == null)
+                return null;
+            return docCtx.AnglrGetPdaSnapshot (this, anglrGetPdaSnapshotRequest);
+        }
+
         [JsonRpcMethod (AnglrMethods.AnglrGetItemNavigationInfoName)]
         public AnglrGetItemNavigationInfoResponse AnglrGetItemNavigationInfo (JToken arg)
         {

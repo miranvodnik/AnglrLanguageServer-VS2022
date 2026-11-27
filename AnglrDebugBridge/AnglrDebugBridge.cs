@@ -210,22 +210,6 @@ namespace AnglrDebuggerBridge
             AnglrDebuggerClientStream = new NamedPipeClientStream (".", $"anglr-debugger-{process.Id}", PipeDirection.InOut, PipeOptions.Asynchronous);
             Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: client pipe 'anglr-debugger-{process.Id}' created");
 
-            try
-            {
-                AnglrDebuggerClientStream.Connect (1000);
-                if (AnglrDebuggerClientStream.IsConnected)
-                {
-                    Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: client connected");
-                    Rpc = JsonRpc.Attach (AnglrDebuggerClientStream, AnglrDebuggerClientStream, AnglrDebugger);
-                    Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: client rpc created");
-                    Rpc.Disconnected += Rpc_Disconnected;
-                }
-            }
-            catch (Exception e)
-            {
-                LogException (e);
-            }
-
             ParserInterface.StartParserEvent += ParserInterface_StartParserEvent_Async;
             ParserInterface.SyntaxErrorEvent += ParserInterface_SyntaxErrorEvent_Async;
             ParserInterface.ShiftStepEvent += ParserInterface_ShiftStepEvent_Async;
@@ -235,6 +219,28 @@ namespace AnglrDebuggerBridge
             ParserInterface.JoinEvent += ParserInterface_JoinEvent_Async;
             ParserInterface.FinalStepEvent += ParserInterface_FinalStepEvent_Async;
             ParserInterface.StopParserEvent += ParserInterface_StopParserEvent_Async;
+
+            try
+            {
+                AnglrDebuggerClientStream.Connect (1000);
+                if (AnglrDebuggerClientStream.IsConnected)
+                {
+                    Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: client connected");
+                    Rpc = JsonRpc.Attach (AnglrDebuggerClientStream, AnglrDebuggerClientStream, AnglrDebugger);
+                    if (Rpc != null)
+                    {
+                        Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: client rpc created");
+                        Rpc.Disconnected += Rpc_Disconnected;
+                        Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: set Disconnected event handler");
+                    }
+                    else
+                        Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: client rpc not created");
+                }
+            }
+            catch (Exception e)
+            {
+                LogException (e);
+            }
         }
 
         private void AnglrBreakPointDBChunk_AnglrShiftBPEvent (AnglrShiftBP bp, bool removed)
@@ -419,29 +425,32 @@ namespace AnglrDebuggerBridge
             if (!AnglrDebuggerClientStream.IsConnected)
                 return;
 
-            bool outind = false;
-            foreach (object obj in info)
+            if (info != null)
             {
-                if ((obj == null) || !(obj is string))
-                    continue;
-                if ((string) obj == "out")
+                bool outind = false;
+                foreach (object obj in info)
                 {
-                    outind = true;
-                    continue;
-                }
-                if (outind)
-                {
-                    Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: trace file name = '{(string) obj}'");
-                    outind = false;
-                    try
+                    if ((obj == null) || !(obj is string))
+                        continue;
+                    if ((string) obj == "out")
                     {
-                        outWriter = File.CreateText ((string) obj);
-                        outWriter.AutoFlush = true;
-                        outAll = true;
+                        outind = true;
+                        continue;
                     }
-                    catch (Exception)
+                    if (outind)
                     {
-                        outWriter = null;
+                        Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: trace file name = '{(string) obj}'");
+                        outind = false;
+                        try
+                        {
+                            outWriter = File.CreateText ((string) obj);
+                            outWriter.AutoFlush = true;
+                            outAll = true;
+                        }
+                        catch (Exception)
+                        {
+                            outWriter = null;
+                        }
                     }
                 }
             }

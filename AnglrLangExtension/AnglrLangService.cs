@@ -154,6 +154,11 @@ namespace AnglrLangExtension
             return await AnglrLspClientAccessPoint.Instance.InvokeAsync<AnglrGetParserSyntaxRulesResult> (AnglrMethods.AnglrGetParserSyntaxRulesName, anglrGetParserSyntaxRulesParams);
         }
 
+        public async Task<AnglrGetPdaSnapshotResponse> InvokeGetPdaSnapshot (AnglrGetPdaSnapshotRequest anglrGetPdaSnapshotRequest)
+        {
+            return await AnglrLspClientAccessPoint.Instance.InvokeAsync<AnglrGetPdaSnapshotResponse> (AnglrMethods.AnglrGetPdaSnapshotName, anglrGetPdaSnapshotRequest);
+        }
+
         public async Task<AnglrGetItemNavigationInfoResponse> InvokeGetItemNavigationInfo (AnglrGetItemNavigationInfoRequest anglrGetItemNavigationInfoRequest)
         {
             return await AnglrLspClientAccessPoint.Instance.InvokeAsync<AnglrGetItemNavigationInfoResponse> (AnglrMethods.AnglrGetItemNavigationInfoName, anglrGetItemNavigationInfoRequest);
@@ -288,6 +293,7 @@ namespace AnglrLangExtension
         Task<AnglrGetSyntaxTreeResult> InvokeGetSyntaxTree (AnglrGetSyntaxTreeParams request);
         Task<AnglrGetParserSyntaxRuleResult> InvokeGetParserSyntaxRule (AnglrGetParserSyntaxRuleParams request);
         Task<AnglrGetParserSyntaxRulesResult> InvokeGetParserSyntaxRules (AnglrGetParserSyntaxRulesParams request);
+        Task<AnglrGetPdaSnapshotResponse> InvokeGetPdaSnapshot (AnglrGetPdaSnapshotRequest request);
         Task<AnglrGetItemNavigationInfoResponse> InvokeGetItemNavigationInfo (AnglrGetItemNavigationInfoRequest request);
         Task<AnglrGetCompileFragmentResponse> InvokeGetCompileFragment (AnglrGetCompileFragmentRequest request);
         void RegisterAnglrFileEventHandler (AnglrProjectItemCallback func);

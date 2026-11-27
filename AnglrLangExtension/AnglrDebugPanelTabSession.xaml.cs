@@ -965,11 +965,56 @@ namespace AnglrLangExtension
 
                 AnalyzePdaStateSpans ();
 
+                {
+                    AnglrGetPdaSnapshotRequest pdaSnapshotRequest = new AnglrGetPdaSnapshotRequest ()
+                    {
+                        TextDocument = new TextDocumentIdentifier ()
+                        {
+                            Uri = null
+                        },
+                        MagicNr = MagicNumber
+                    };
+                    pdaSnapshotRequest.StackInfos = new AnglrGetPdaSnapshotStackRequestInfo [GetPDASnapshotResponse.PDAStackSet.Length];
+                    int stackCounter = 0;
+                    foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
+                    {
+                        AnglrGetPdaSnapshotStackRequestInfo pdaSnapshotStackInfo =
+                            pdaSnapshotRequest.StackInfos [stackCounter++] = new AnglrGetPdaSnapshotStackRequestInfo ();
+                        pdaSnapshotStackInfo.StackNumber = stack.PDAStackId;
+                        pdaSnapshotStackInfo.StateNumbers = new int [stack.PDAStackCells.Length];
+                        int stateCounter = 0;
+                        foreach (var cell in stack.PDAStackCells)
+                        {
+                            pdaSnapshotStackInfo.StateNumbers [stateCounter++] = cell.State;
+                        }
+                    }
+
+                    AnglrGetPdaSnapshotResponse pdaSnapshotResponse =
+                        await anglrLangService?.InvokeGetPdaSnapshot (pdaSnapshotRequest);
+
+                    if (pdaSnapshotResponse != null)
+                    {
+                        Logger?.InfoLine ($"PDA snapshot response:");
+                        foreach (var stackInfo in pdaSnapshotResponse.StackInfos)
+                        {
+                            Logger?.InfoLine ($"\tstack: {stackInfo.StackNumber}");
+                            Logger?.InfoLine ($"\tjson:  {stackInfo.JsonData}");
+                        }
+                    }
+                    else
+                        Logger?.InfoLine ($"PDA snapshot response == null");
+                }
+
                 foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
                 {
-                    AnglrPDAViableSet pdaSetList = await AnalyzePDAStack (stack);
-                    AnglrPDAViableSet pdaReducedList = pdaSetList.ReducePDASnapshot ();
-                    viableSets [stack.PDAStackId] = pdaReducedList;
+                    if (true)
+                    {
+                        AnglrPDAViableSet pdaSetList = await AnalyzePDAStack (stack);
+                        AnglrPDAViableSet pdaReducedList = pdaSetList.ReducePDASnapshot ();
+                        viableSets [stack.PDAStackId] = pdaReducedList;
+                    }
+                    else
+                        viableSets [stack.PDAStackId] = null;
                 }
 
                 await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync ();
@@ -995,33 +1040,34 @@ namespace AnglrLangExtension
                     AnglrPDASet pdaSet = null;
                     if (true)
                     {
+                        //foreach (var pda in pdaReducedList)
+                        //    pda?.Display ("PDA CELL STATE");
                         foreach (var pda in pdaReducedList)
                         {
-                            //pda?.Display ("PDA CELL STATE");
                             pdaSet = pda;
                             break;
                         }
                     }
+
+                    AnglrPDASnapshotViewerTab viewerTab = null;
+                    if (!tabItems.TryGetValue (stack.PDAStackId, out var tabItem))
+                    {
+                        tabItem = new TabItem ();
+                        viewerTab = new AnglrPDASnapshotViewerTab (Logger, stack, this);
+                        tabItem.Content = viewerTab;
+                        tabItem.Tag = stack.PDAStackId;
+                        tabItem.Header = $"PDA {stack.PDAStackId}";
+                        pdaSnapshotTabs.Items.Add (tabItem);
+                    }
+                    else
+                    {
+                        viewerTab = tabItem.Content as AnglrPDASnapshotViewerTab;
+                        viewerTab.Refresh (stack, false);
+                    }
+                    newTabItems [stack.PDAStackId] = tabItem;
+
                     if (pdaSet != null)
                     {
-                        await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync ();
-                        AnglrPDASnapshotViewerTab viewerTab = null;
-                        if (!tabItems.TryGetValue (stack.PDAStackId, out var tabItem))
-                        {
-                            tabItem = new TabItem ();
-                            viewerTab = new AnglrPDASnapshotViewerTab (Logger, stack, this);
-                            tabItem.Content = viewerTab;
-                            tabItem.Tag = stack.PDAStackId;
-                            tabItem.Header = $"PDA {stack.PDAStackId}";
-                            pdaSnapshotTabs.Items.Add (tabItem);
-                        }
-                        else
-                        {
-                            viewerTab = tabItem.Content as AnglrPDASnapshotViewerTab;
-                            viewerTab.Refresh (stack, false);
-                        }
-                        newTabItems [stack.PDAStackId] = tabItem;
-
                         AnglrPDASnapshotDrawing pdaShapshotDrawing = new AnglrPDASnapshotDrawing (Logger, pdaSet);
                         pdaShapshotDrawing.Draw ();
                         pdaShapshotDrawing.Offset = new Vector (0, 0);
@@ -1039,7 +1085,6 @@ namespace AnglrLangExtension
                     }
                 }
 
-                await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync ();
                 foreach (var key in tabItems.Keys)
                     if (!newTabItems.TryGetValue (key, out var item))
                     {
@@ -1048,6 +1093,7 @@ namespace AnglrLangExtension
                     }
 
                 tabItems = newTabItems;
+
                 Logger?.DebugLine<TabItemsSet>
                 (
                     (data) =>

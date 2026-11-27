@@ -145,23 +145,23 @@ namespace AnglrLSPServerProcess
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.BuilderCallbackReason:
-                    break;
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                {
-                    if (!(p_node is SyntaxTreeToken))
-                        break;
-                    SyntaxTreeToken token = (SyntaxTreeToken) p_node;
-                    AnglrNSCInfo info = anglrCompiler.FindNSCInfo ((token.lineno, token.column));
-                    if (info == null)
-                        break;
-                    ((AppInfo) token.appInfo) [AppInfoType.NSCInfo] = info;
-                }
+            case SyntaxTreeCallbackReason.BuilderCallbackReason:
                 break;
-                case SyntaxTreeCallbackReason.TraversalMidTermCallbackReason:
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+            {
+                if (!(p_node is SyntaxTreeToken))
                     break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+                SyntaxTreeToken token = (SyntaxTreeToken) p_node;
+                AnglrNSCInfo info = anglrCompiler.FindNSCInfo ((token.lineno, token.column));
+                if (info == null)
                     break;
+                ((AppInfo) token.appInfo) [AppInfoType.NSCInfo] = info;
+            }
+            break;
+            case SyntaxTreeCallbackReason.TraversalMidTermCallbackReason:
+                break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+                break;
             }
             return true;
         }
@@ -980,6 +980,19 @@ namespace AnglrLSPServerProcess
             }
         }
 
+        public AnglrGetPdaSnapshotResponse AnglrGetPdaSnapshot (AnglrLSPTarget anglrLSPTarget, AnglrGetPdaSnapshotRequest anglrGetPdaSnapshotRequest)
+        {
+            try
+            {
+                return CreateAnglrGetPdaSnapshotResponse (anglrGetPdaSnapshotRequest);
+            }
+            catch (Exception e)
+            {
+                Logger?.ErrorLine ($"Anglr Get PDA Snapshot failed: {e.Message}\n{e.StackTrace}");
+                return null;
+            }
+        }
+
         public AnglrGetItemNavigationInfoResponse AnglrGetItemNavigationInfo (AnglrLSPTarget anglrLSPTarget, AnglrGetItemNavigationInfoRequest anglrGetItemNavigationInfoRequest)
         {
             try
@@ -1263,7 +1276,7 @@ namespace AnglrLSPServerProcess
                         State = state.m_stateNumber,
                         Conflicts = state.ConflictFlags,
                         Token = state.m_SymbolToken.name,
-                        Code=state.m_SymbolToken.index
+                        Code = state.m_SymbolToken.index
                     };
                 }
             }
@@ -1459,6 +1472,31 @@ namespace AnglrLSPServerProcess
             {
                 SyntaxRuleList = anglrGetParserSyntaxRuleDatas.ToArray ()
             };
+        }
+
+        public AnglrGetPdaSnapshotResponse CreateAnglrGetPdaSnapshotResponse (AnglrGetPdaSnapshotRequest anglrGetPdaSnapshotRequest)
+        {
+            JsonSerializerSettings settings = new JsonSerializerSettings
+            {
+                TypeNameHandling = TypeNameHandling.Objects
+            };
+            AnglrGetPdaSnapshotResponse response = new AnglrGetPdaSnapshotResponse ()
+            {
+                StackInfos = new AnglrGetPdaSnapshotStackResponseInfo [anglrGetPdaSnapshotRequest.StackInfos.Length]
+            };
+            int stackCounter = 0;
+            foreach (var stackInfo in anglrGetPdaSnapshotRequest.StackInfos)
+            {
+                AnglrGetPdaSnapshotStackResponseInfo stackResponseInfo =
+                    response.StackInfos [stackCounter++] = new AnglrGetPdaSnapshotStackResponseInfo ();
+                stackResponseInfo.StackNumber = stackInfo.StackNumber;
+                PdaStackConfigSet stackConfigSet = anglrParserStatesGenerator.GetPdaStackSnapshot (stackInfo.StateNumbers);
+                if (stackConfigSet != null)
+                    stackResponseInfo.JsonData = JsonConvert.SerializeObject (stackConfigSet, settings);
+                else
+                    stackResponseInfo.JsonData = "";
+            }
+            return response;
         }
 
         private void CheckStateConflicts (AnglrParserStatesGenerator anglrParserStatesGenerator)
