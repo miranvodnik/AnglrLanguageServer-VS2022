@@ -3,6 +3,7 @@
 //
 using System;
 using System.Runtime.Serialization;
+using System.Collections.Generic;
 
 using Anglr.Parser.Core;
 using Anglr.Parser.SyntaxTree;
@@ -246,6 +247,38 @@ namespace Anglr.Parser
 		public override void InvokeTraverse (SyntaxTreeWalkerCore syntaxTreeWalker) => ((SyntaxTreeWalker) syntaxTreeWalker).Traverse (this);
 		public override void InvokeTraverseCommon (SyntaxTreeWalkerCore syntaxTreeWalker) => ((SyntaxTreeWalker) syntaxTreeWalker).TraverseCommon (this);
 
+		//
+		// traverse syntax tree node associated with any production of syntax rule <actions> with specified delegate
+		//
+
+		public override void Visit (Func<SyntaxTreeCallbackReason, int, SyntaxTreeBase, object, bool> visitor, object appData)
+		{
+			if (visitor (SyntaxTreeCallbackReason.IterationPrologueCallbackReason, (int) this.kind, this, appData))
+				Iterate (null, (node, data) =>
+				{
+					_actions_.production_kind kind = (_actions_.production_kind) node.kind;
+					if (visitor (SyntaxTreeCallbackReason.TraversalPrologueCallbackReason, (int) kind, node, appData))
+						switch (kind)
+						{
+						case _actions_.production_kind.g__actions__1:
+							// traverse syntax tree node associated with production
+							// <actions>: <action>
+
+							node.m__action_.Visit (visitor, appData);
+							break;
+						case _actions_.production_kind.g__actions__2:
+							// traverse syntax tree node associated with production
+							// <actions>: <actions> <action>
+
+							node.m__action_.Visit (visitor, appData);
+							break;
+						}
+					visitor (SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason, (int) kind, node, appData);
+					return null;
+				});
+			visitor (SyntaxTreeCallbackReason.IterationEpilogueCallbackReason, (int) this.kind, this, appData);
+		}
+
 		// reparent sub-tree
 
 		public override void reparent (SyntaxTreeBase parent)
@@ -272,10 +305,12 @@ namespace Anglr.Parser
 
 		public object Iterate (object appData, IteratorDelegate iteratorDelegate)
 		{
+			Stack<_actions_> stack = new Stack<_actions_> ();
 			_actions_ p__actions_;
-			for (p__actions_ = this; p__actions_.m__actions_ != null; p__actions_ = p__actions_.m__actions_);
-			for (SyntaxTreeBase parent = p__actions_; (parent != null) && (parent is _actions_); parent = parent.parent)
-				appData = iteratorDelegate ((_actions_) parent, appData);
+			for (p__actions_ = this; p__actions_ != null; p__actions_ = p__actions_.m__actions_)
+				stack.Push (p__actions_);
+			foreach (var node in stack)
+				appData = iteratorDelegate (node, appData);
 			return appData;
 		}
 		#endregion

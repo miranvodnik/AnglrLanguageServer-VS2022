@@ -55,12 +55,12 @@ namespace AnglrParserLibrary
                 if (attribute != null)
                     switch (attribute.m__identifier_.text)
                     {
-                        case "CompilationInfo":
-                            ReadGeneralCompilationInfoAttribute (attribute);
-                            break;
-                        default:
-                            AnglrLogger?.WarnLine ("Unknown general attribute: " + attribute.m__identifier_.text);
-                            break;
+                    case "CompilationInfo":
+                        ReadGeneralCompilationInfoAttribute (attribute);
+                        break;
+                    default:
+                        AnglrLogger?.WarnLine ("Unknown general attribute: " + attribute.m__identifier_.text);
+                        break;
                     }
                 return null;
             });
@@ -73,15 +73,15 @@ namespace AnglrParserLibrary
                 _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
                 switch (name_Value_Pair_.m__identifier_.text)
                 {
-                    case "NameSpace":
-                        defaultNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "CodeDir":
-                        codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    default:
-                        AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
-                        break;
+                case "NameSpace":
+                    defaultNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "CodeDir":
+                    codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                default:
+                    AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                    break;
                 }
                 return null;
             });
@@ -133,12 +133,12 @@ namespace AnglrParserLibrary
                 if (attribute != null)
                     switch (attribute.m__identifier_.text)
                     {
-                        case "CompilationInfo":
-                            ReadCompilationInfo (attribute);
-                            break;
-                        default:
-                            AnglrLogger?.WarnLine ("Unknown general attribute: " + attribute.m__identifier_.text);
-                            break;
+                    case "CompilationInfo":
+                        ReadCompilationInfo (attribute);
+                        break;
+                    default:
+                        AnglrLogger?.WarnLine ("Unknown general attribute: " + attribute.m__identifier_.text);
+                        break;
                     }
                 return null;
             });
@@ -151,24 +151,24 @@ namespace AnglrParserLibrary
                 _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
                 switch (name_Value_Pair_.m__identifier_.text)
                 {
-                    case "NameSpace":
-                        declarationsNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "ClassName":
-                        declarationsClassName = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "Access":
-                        declarationsAccess = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "CodeDir":
-                        codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "TokenPrefix":
-                        tokenPrefix = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    default:
-                        AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
-                        break;
+                case "NameSpace":
+                    declarationsNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "ClassName":
+                    declarationsClassName = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "Access":
+                    declarationsAccess = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "CodeDir":
+                    codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "TokenPrefix":
+                    tokenPrefix = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                default:
+                    AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                    break;
                 }
                 return null;
             });
@@ -432,7 +432,7 @@ namespace AnglrParserLibrary
             this.counter = index;
             this.scannerPartSymbol = scannerPartSymbol;
 
-            regexNameSpace = $"{Path.GetFileNameWithoutExtension (Compiler?.sourceFileName).Correct()}.Scanners";
+            regexNameSpace = $"{Path.GetFileNameWithoutExtension (Compiler?.sourceFileName).Correct ()}.Scanners";
             regexClassName = scannerPartSymbol?.correctName;
 
             p__scanner_part_.m__attribute_list_optional_.m__attribute_list_?.Iterate (null, (node, appData) =>
@@ -441,15 +441,15 @@ namespace AnglrParserLibrary
                 if (attribute != null)
                     switch (attribute.m__identifier_.text)
                     {
-                        case "Declarations":
-                            ReadDeclarations (attribute);
-                            break;
-                        case "CompilationInfo":
-                            ReadCompilationInfo (attribute);
-                            break;
-                        default:
-                            AnglrLogger?.WarnLine ("Unknown general attribute: " + attribute.m__identifier_.text);
-                            break;
+                    case "Declarations":
+                        ReadDeclarations (attribute);
+                        break;
+                    case "CompilationInfo":
+                        ReadCompilationInfo (attribute);
+                        break;
+                    default:
+                        AnglrLogger?.WarnLine ("Unknown general attribute: " + attribute.m__identifier_.text);
+                        break;
                     }
                 return null;
             });
@@ -462,15 +462,15 @@ namespace AnglrParserLibrary
                 _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
                 switch (name_Value_Pair_.m__identifier_.text)
                 {
-                    case "Id":
-                        declarationsId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        declarationPartSymbol = SymbolTable.find (new SymbolToken (declarationsId, (uint) AnglrClassificationType.DeclarationsPartName));
-                        if (!nameSpaces.Contains (declarationsId))
-                            nameSpaces.Add (declarationsId);
-                        break;
-                    default:
-                        AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
-                        break;
+                case "Id":
+                    declarationsId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    declarationPartSymbol = SymbolTable.find (new SymbolToken (declarationsId, (uint) AnglrClassificationType.DeclarationsPartName));
+                    if (!nameSpaces.Contains (declarationsId))
+                        nameSpaces.Add (declarationsId);
+                    break;
+                default:
+                    AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                    break;
                 }
                 return null;
             });
@@ -483,21 +483,21 @@ namespace AnglrParserLibrary
                 _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
                 switch (name_Value_Pair_.m__identifier_.text)
                 {
-                    case "NameSpace":
-                        regexNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "ClassName":
-                        regexClassName = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "Access":
-                        regexAccess = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "CodeDir":
-                        codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    default:
-                        AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
-                        break;
+                case "NameSpace":
+                    regexNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "ClassName":
+                    regexClassName = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "Access":
+                    regexAccess = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "CodeDir":
+                    codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                default:
+                    AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                    break;
                 }
                 return null;
             });
@@ -526,11 +526,11 @@ namespace AnglrParserLibrary
             string scannerClassName = $"LexerBase";
             string lexStr = matchCode.Replace ("\"", "\"\"");
             string usingDecls = "";
-            foreach(string ns in nameSpaces)
+            foreach (string ns in nameSpaces)
             {
                 if (!attributeCollection.declarationParts.ContainsKey (ns))
                     continue;
-                usingDecls += $"using {attributeCollection.declarationParts[ns].declarationsNameSpace};";
+                usingDecls += $"using {attributeCollection.declarationParts [ns].declarationsNameSpace};";
             }
             foreach (string line in g_RegexClassSourceStr)
             {
@@ -659,7 +659,7 @@ namespace AnglrParserLibrary
             SymbolTable = Compiler?.symbolTable;
             AnglrLogger = Compiler?.AnglrLogger ?? new VoidAnglrLogger ();
 
-            lexerNameSpace = $"{Path.GetFileNameWithoutExtension (Compiler?.sourceFileName).Correct()}.Lexers";
+            lexerNameSpace = $"{Path.GetFileNameWithoutExtension (Compiler?.sourceFileName).Correct ()}.Lexers";
             lexerClassName = lexerPartSymbol.correctName;
 
             this.part = p__lexer_part_;
@@ -672,15 +672,15 @@ namespace AnglrParserLibrary
                 if (attribute != null)
                     switch (attribute.m__identifier_.text)
                     {
-                        case "UseScanner":
-                            ReadScanner (attribute);
-                            break;
-                        case "CompilationInfo":
-                            ReadCompilationInfo (attribute);
-                            break;
-                        default:
-                            AnglrLogger?.WarnLine ("Unknown lexer attribute: " + attribute.m__identifier_.text);
-                            break;
+                    case "UseScanner":
+                        ReadScanner (attribute);
+                        break;
+                    case "CompilationInfo":
+                        ReadCompilationInfo (attribute);
+                        break;
+                    default:
+                        AnglrLogger?.WarnLine ("Unknown lexer attribute: " + attribute.m__identifier_.text);
+                        break;
                     }
                 return null;
             });
@@ -700,45 +700,45 @@ namespace AnglrParserLibrary
                 _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
                 switch (name_Value_Pair_.m__identifier_.text)
                 {
-                    case "ScannerId":
+                case "ScannerId":
+                {
+                    string scannerId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    SymbolToken scannerSymbol = SymbolTable.find (new SymbolToken (scannerId, (uint) AnglrClassificationType.ScannerPartName));
+                    if (scannerSymbol == null)
                     {
-                        string scannerId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        SymbolToken scannerSymbol = SymbolTable.find (new SymbolToken (scannerId, (uint) AnglrClassificationType.ScannerPartName));
-                        if (scannerSymbol == null)
-                        {
-                            AnglrLogger?.WarnLine ($"symbol {scannerId} does not represent scanner ID");
-                            break;
-                        }
-                        if (scannerSymbols.find (scannerSymbol) != null)
-                        {
-                            AnglrLogger?.WarnLine ($"redefined scanner ID {scannerId}");
-                            break;
-                        }
-                        if (firstScanner == null)
-                            firstScanner = scannerSymbol;
-                        scannerSymbols.insert (scannerSymbol);
-                    }
-                    break;
-                    case "InitialScanner":
-                    {
-                        string scannerId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        SymbolToken scannerSymbol = SymbolTable.find (new SymbolToken (scannerId, (uint) AnglrClassificationType.ScannerPartName));
-                        if (scannerSymbol == null)
-                        {
-                            AnglrLogger?.WarnLine ($"symbol {scannerId} does not represent scanner ID");
-                            break;
-                        }
-                        if (initialScanner != null)
-                        {
-                            AnglrLogger?.WarnLine ($"Redefinition of initial scanner: {initialScanner.name} to {scannerId}");
-                            break;
-                        }
-                        scannerSymbols.insert (initialScanner = scannerSymbol);
-                    }
-                    break;
-                    default:
-                        AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                        AnglrLogger?.WarnLine ($"symbol {scannerId} does not represent scanner ID");
                         break;
+                    }
+                    if (scannerSymbols.find (scannerSymbol) != null)
+                    {
+                        AnglrLogger?.WarnLine ($"redefined scanner ID {scannerId}");
+                        break;
+                    }
+                    if (firstScanner == null)
+                        firstScanner = scannerSymbol;
+                    scannerSymbols.insert (scannerSymbol);
+                }
+                break;
+                case "InitialScanner":
+                {
+                    string scannerId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    SymbolToken scannerSymbol = SymbolTable.find (new SymbolToken (scannerId, (uint) AnglrClassificationType.ScannerPartName));
+                    if (scannerSymbol == null)
+                    {
+                        AnglrLogger?.WarnLine ($"symbol {scannerId} does not represent scanner ID");
+                        break;
+                    }
+                    if (initialScanner != null)
+                    {
+                        AnglrLogger?.WarnLine ($"Redefinition of initial scanner: {initialScanner.name} to {scannerId}");
+                        break;
+                    }
+                    scannerSymbols.insert (initialScanner = scannerSymbol);
+                }
+                break;
+                default:
+                    AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                    break;
                 }
                 return null;
             });
@@ -751,21 +751,21 @@ namespace AnglrParserLibrary
                 _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
                 switch (name_Value_Pair_.m__identifier_.text)
                 {
-                    case "NameSpace":
-                        lexerNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "ClassName":
-                        lexerClassName = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "Access":
-                        lexerAccess = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    case "CodeDir":
-                        codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        break;
-                    default:
-                        AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
-                        break;
+                case "NameSpace":
+                    lexerNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "ClassName":
+                    lexerClassName = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "Access":
+                    lexerAccess = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "CodeDir":
+                    codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                default:
+                    AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                    break;
                 }
                 return null;
             });
@@ -875,6 +875,11 @@ namespace AnglrParserLibrary
         public string parserNameSpace { get; private set; } = "";
         public string parserAccess { get; private set; } = "";
         public string codeDir { get; private set; } = @".\";
+        public bool debug { get; private set; } = false;
+        public bool parseTree { get; private set; } = true;
+        public bool loop { get; private set; } = true;
+        public bool precedence { get; private set; } = true;
+        public bool iterators { get; private set; } = true;
 
         public ParserPart (anglrCompiler compiler, _parser_part_ p__parser_part_, int index, SymbolToken parserPartSymbol)
         {
@@ -886,7 +891,13 @@ namespace AnglrParserLibrary
             this.counter = index;
             this.parserPartSymbol = parserPartSymbol;
 
-            parserNameSpace = $"{Path.GetFileNameWithoutExtension (Compiler?.sourceFileName).Correct()}.Parsers";
+            debug = Compiler.Debug;
+            parseTree = Compiler.ParseTree;
+            loop = Compiler.Loop;
+            precedence = Compiler.Precedence;
+            iterators = Compiler.Iterators;
+
+            parserNameSpace = $"{Path.GetFileNameWithoutExtension (Compiler?.sourceFileName).Correct ()}.Parsers";
             parserClassName = parserPartSymbol.correctName;
 
             p__parser_part_.m__attribute_list_optional_.m__attribute_list_?.Iterate (null, (node, appData) =>
@@ -895,18 +906,21 @@ namespace AnglrParserLibrary
                 if (attribute != null)
                     switch (attribute.m__identifier_.text)
                     {
-                        case "Lexer":
-                            ReadLexer (attribute);
-                            break;
-                        case "Declarations":
-                            ReadDeclarations (attribute);
-                            break;
-                        case "CompilationInfo":
-                            ReadCompilationInfo (attribute);
-                            break;
-                        default:
-                            AnglrLogger?.WarnLine ("Unknown general attribute: " + attribute.m__identifier_.text);
-                            break;
+                    case "Lexer":
+                        ReadLexer (attribute);
+                        break;
+                    case "Declarations":
+                        ReadDeclarations (attribute);
+                        break;
+                    case "CompilationInfo":
+                        ReadCompilationInfo (attribute);
+                        break;
+                    case "ParserFlags":
+                        ReadParserFlags (attribute);
+                        break;
+                    default:
+                        AnglrLogger?.WarnLine ("Unknown general attribute: " + attribute.m__identifier_.text);
+                        break;
                     }
                 return null;
             });
@@ -919,13 +933,13 @@ namespace AnglrParserLibrary
                 _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
                 switch (name_Value_Pair_.m__identifier_.text)
                 {
-                    case "Id":
-                        lexerId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        lexerPartSymbol = SymbolTable.find (new SymbolToken (lexerId, (uint) AnglrClassificationType.LexerPartName));
-                        break;
-                    default:
-                        AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
-                        break;
+                case "Id":
+                    lexerId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    lexerPartSymbol = SymbolTable.find (new SymbolToken (lexerId, (uint) AnglrClassificationType.LexerPartName));
+                    break;
+                default:
+                    AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                    break;
                 }
                 return null;
             });
@@ -938,13 +952,13 @@ namespace AnglrParserLibrary
                 _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
                 switch (name_Value_Pair_.m__identifier_.text)
                 {
-                    case "Id":
-                        declarationsId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
-                        declarationPartSymbol = SymbolTable.find (new SymbolToken (declarationsId, (uint) AnglrClassificationType.DeclarationsPartName));
-                        break;
-                    default:
-                        AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
-                        break;
+                case "Id":
+                    declarationsId = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    declarationPartSymbol = SymbolTable.find (new SymbolToken (declarationsId, (uint) AnglrClassificationType.DeclarationsPartName));
+                    break;
+                default:
+                    AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                    break;
                 }
                 return null;
             });
@@ -957,21 +971,58 @@ namespace AnglrParserLibrary
                 _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
                 switch (name_Value_Pair_.m__identifier_.text)
                 {
-                    case "NameSpace":
-                        parserNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                case "NameSpace":
+                    parserNameSpace = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "ClassName":
+                    parserClassName = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "Access":
+                    parserAccess = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                case "CodeDir":
+                    codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    break;
+                default:
+                    AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                    break;
+                }
+                return null;
+            });
+        }
+
+        private void ReadParserFlags (_attribute_ attribute)
+        {
+            attribute.m__name_value_list_optional_.m__name_value_list_?.Iterate (null, (node, appData) =>
+            {
+                _name_value_pair_ name_Value_Pair_ = node.m__name_value_pair_;
+                try
+                {
+                    switch (name_Value_Pair_.m__identifier_.text)
+                    {
+                    case "Debug":
+                        debug = bool.Parse (name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2).ToLower ());
                         break;
-                    case "ClassName":
-                        parserClassName = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    case "ParseTree":
+                        parseTree = bool.Parse (name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2).ToLower ());
                         break;
-                    case "Access":
-                        parserAccess = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    case "Loop":
+                        loop = bool.Parse (name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2).ToLower ());
                         break;
-                    case "CodeDir":
-                        codeDir = name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2);
+                    case "Precedence":
+                        precedence = bool.Parse (name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2).ToLower ());
+                        break;
+                    case "Iterators":
+                        iterators = bool.Parse (name_Value_Pair_.m__cstring_.text.Substring (1, name_Value_Pair_.m__cstring_.text.Length - 2).ToLower ());
                         break;
                     default:
-                        AnglrLogger?.WarnLine ("Unknown name-value pair for " + attribute.m__identifier_.text + " attribute :" + name_Value_Pair_.Emit (-1));
+                        AnglrLogger?.WarnLine ($"Unknown name-value pair for {attribute.m__identifier_.text} attribute : {name_Value_Pair_.Emit (-1)}");
                         break;
+                    }
+                }
+                catch (Exception e)
+                {
+                    AnglrLogger?.ErrorLine (e, $"bool.Parse ({name_Value_Pair_.m__cstring_.text}) failed");
                 }
                 return null;
             });

@@ -94,9 +94,6 @@ namespace AnglrHtmlColorizerLibrary
                 return;
             }
 
-            anglrCompiler.loopDetection = true;
-            anglrCompiler.createParseTree = true;
-
             int fragmentType = AnglrDeclarations.tokens._anglr_file_terminal_;
             bool changeFragmentType = false;
 
@@ -121,7 +118,11 @@ namespace AnglrHtmlColorizerLibrary
                     changeFragmentType = false;
                     continue;
                 }
-                anglrCompiler compiler = new anglrCompiler (null, Logger);
+                anglrCompiler compiler = new anglrCompiler (null, Logger)
+                {
+                    Loop = true,
+                    ParseTree = true
+                };
                 if (compiler.Parse (arg, (uint) fragmentType, new object [] { Path.GetFileNameWithoutExtension (arg), "File Name", arg }) != 0)
                 {
                     fragmentType = AnglrDeclarations.tokens._anglr_file_terminal_;

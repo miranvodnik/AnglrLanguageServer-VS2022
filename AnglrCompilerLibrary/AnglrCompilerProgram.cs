@@ -33,33 +33,39 @@ namespace AnglrCompilerLibrary
             string genLang = "";
             int res = -1;
 
+            bool debug = false;
+            bool createParseTree = false;
+            bool loopDetection = false;
+            bool createPrecedenceGrammar = false;
+            bool createIterators = false;
+
             bool genLangInd = false;
 
             foreach (string arg in args)
             {
                 if (arg == "-d")
                 {
-                    AnglrParser.debug = !AnglrParser.debug;
+                    debug = !debug;
                     continue;
                 }
                 if (arg == "-t")
                 {
-                    AnglrParser.createParseTree = !AnglrParser.createParseTree;
+                    createParseTree = !createParseTree;
                     continue;
                 }
                 if (arg == "-l")
                 {
-                    AnglrParser.loopDetection = !AnglrParser.loopDetection;
+                    loopDetection = !loopDetection;
                     continue;
                 }
                 if (arg == "-p")
                 {
-                    anglrCompiler.createPrecedenceGrammar = !anglrCompiler.createPrecedenceGrammar;
+                    createPrecedenceGrammar = !createPrecedenceGrammar;
                     continue;
                 }
                 if (arg == "-i")
                 {
-                    anglrCompiler.createIterators = !anglrCompiler.createIterators;
+                    createIterators = !createIterators;
                     continue;
                 }
                 if (arg == "-gen")
@@ -76,7 +82,15 @@ namespace AnglrCompilerLibrary
                 }
 
                 fname = arg;
-                anglrCompiler parser = new anglrCompiler (null, Logger);
+                anglrCompiler parser = new anglrCompiler (null, Logger)
+                {
+                    Debug = debug,
+                    ParseTree = createParseTree,
+                    Loop = loopDetection,
+                    Precedence = createPrecedenceGrammar,
+                    Iterators = createIterators
+                };
+
                 parser.Error_Event += Invoke_Error_Callback;
                 Logger.InfoLine ($"Parse grammar file '{fname}'");
                 res = parser.Parse (fname, AnglrDeclarations.tokens._anglr_file_terminal_, new object [] { Path.GetFileNameWithoutExtension (fname), "File Name", fname });

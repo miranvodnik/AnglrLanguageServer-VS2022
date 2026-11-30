@@ -964,46 +964,42 @@ namespace AnglrLangExtension
                 Dictionary<int, AnglrPDAViableSet> viableSets = new Dictionary<int, AnglrPDAViableSet> ();
 
                 AnalyzePdaStateSpans ();
+                AnglrGetPdaSnapshotResponse pdaSnapshotResponse = await InvokePdaSnapshotRequest ();
 
+                if (pdaSnapshotResponse != null)
                 {
-                    AnglrGetPdaSnapshotRequest pdaSnapshotRequest = new AnglrGetPdaSnapshotRequest ()
+                    JsonSerializerSettings settings = new JsonSerializerSettings
                     {
-                        TextDocument = new TextDocumentIdentifier ()
-                        {
-                            Uri = null
-                        },
-                        MagicNr = MagicNumber
+                        TypeNameHandling = TypeNameHandling.All,
+                        ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+                        MaxDepth = null
                     };
-                    pdaSnapshotRequest.StackInfos = new AnglrGetPdaSnapshotStackRequestInfo [GetPDASnapshotResponse.PDAStackSet.Length];
-                    int stackCounter = 0;
-                    foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
-                    {
-                        AnglrGetPdaSnapshotStackRequestInfo pdaSnapshotStackInfo =
-                            pdaSnapshotRequest.StackInfos [stackCounter++] = new AnglrGetPdaSnapshotStackRequestInfo ();
-                        pdaSnapshotStackInfo.StackNumber = stack.PDAStackId;
-                        pdaSnapshotStackInfo.StateNumbers = new int [stack.PDAStackCells.Length];
-                        int stateCounter = 0;
-                        foreach (var cell in stack.PDAStackCells)
-                        {
-                            pdaSnapshotStackInfo.StateNumbers [stateCounter++] = cell.State;
-                        }
-                    }
-
-                    AnglrGetPdaSnapshotResponse pdaSnapshotResponse =
-                        await anglrLangService?.InvokeGetPdaSnapshot (pdaSnapshotRequest);
-
-                    if (pdaSnapshotResponse != null)
+                    try
                     {
                         Logger?.InfoLine ($"PDA snapshot response:");
                         foreach (var stackInfo in pdaSnapshotResponse.StackInfos)
                         {
                             Logger?.InfoLine ($"\tstack: {stackInfo.StackNumber}");
                             Logger?.InfoLine ($"\tjson:  {stackInfo.JsonData}");
+                            if (true)
+                            {
+                                Dictionary<int, List<PdaRhsProduction>> stackConfigSet = JsonConvert.DeserializeObject<Dictionary<int, List<PdaRhsProduction>>> (stackInfo.JsonData, settings);
+                                foreach (var stackConfig in stackConfigSet)
+                                {
+                                    Logger?.InfoLine ($"\tstate {stackConfig.Key}");
+                                    foreach (var transition in stackConfig.Value)
+                                        Logger?.InfoLine ($"\t\t{transition}");
+                                }
+                            }
                         }
                     }
-                    else
-                        Logger?.InfoLine ($"PDA snapshot response == null");
+                    catch (Exception ex)
+                    {
+                        Logger?.ErrorLine (ex, $"\tjson data deserialization failed");
+                    }
                 }
+                else
+                    Logger?.InfoLine ($"PDA snapshot response == null");
 
                 foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
                 {
@@ -1115,6 +1111,29 @@ namespace AnglrLangExtension
                 Semaphore.Release ();
                 continueButton.IsEnabled = true;
             }
+        }
+
+        private async Task<AnglrGetPdaSnapshotResponse> InvokePdaSnapshotRequest ()
+        {
+            AnglrGetPdaSnapshotRequest pdaSnapshotRequest = new AnglrGetPdaSnapshotRequest ()
+            {
+                TextDocument = new TextDocumentIdentifier ()
+                {
+                    Uri = null
+                },
+                MagicNr = MagicNumber
+            };
+            pdaSnapshotRequest.StackInfos = new AnglrGetPdaSnapshotStackRequestInfo [GetPDASnapshotResponse.PDAStackSet.Length];
+            int stackCounter = 0;
+            foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
+            {
+                AnglrGetPdaSnapshotStackRequestInfo pdaSnapshotStackInfo =
+                    pdaSnapshotRequest.StackInfos [stackCounter++] = new AnglrGetPdaSnapshotStackRequestInfo ();
+                pdaSnapshotStackInfo.StackNumber = stack.PDAStackId;
+                pdaSnapshotStackInfo.StateNumbers = stack.PDAStackCells.Select (cell => cell.State).ToArray ();
+            }
+
+            return await anglrLangService?.InvokeGetPdaSnapshot (pdaSnapshotRequest);
         }
 
         private void AnalyzePdaStateSpans ()

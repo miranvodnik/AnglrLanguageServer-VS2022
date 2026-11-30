@@ -486,7 +486,14 @@ namespace AnglrLibrary
         private _name_ CompileGeneratedRule (string rule, bool iterator, object [] info = null)
         {
             AnglrLogger?.InfoRawLine ($"COMPILE RULE: {rule}");
-            anglrCompiler compiler = new anglrCompiler ();
+            anglrCompiler compiler = new anglrCompiler ()
+            {
+                Debug = false,
+                ParseTree = true,
+                Loop = true,
+                Precedence = true,
+                Iterators = true
+            };
             int res = compiler.ParseString (rule, AnglrDeclarations.tokens._anglr_syntax_rule_terminal_, info);
             if (res != 0)
             {
@@ -529,7 +536,7 @@ namespace AnglrLibrary
                     m_generatedRuleList.Add (syntax_Rule_);
                 }
                 SymbolToken symbolToken = SymbolTable.insert (new SymbolToken (syntax_Rule_.m__identifier_.text, (uint) AnglrClassificationType.NonTerminalName, null, parserPartSymbol));
-                if (iterator && anglrCompiler.createIterators)
+                if (iterator && Compiler.Iterators)
                     symbolToken.IteratorFlag = true;
                 name = new _name_ (new SyntaxTreeToken ((int) AnglrDeclarations.tokens._identifier_, -1, -1, syntax_Rule_.m__identifier_.text), (int) _name_.production_kind.g__name__3);
                 TraverseCommon (name);
@@ -1130,7 +1137,14 @@ namespace AnglrLibrary
 
         private _name_ CompileGeneratedRule (string rule, bool iterator, object [] info = null)
         {
-            anglrCompiler compiler = new anglrCompiler ();
+            anglrCompiler compiler = new anglrCompiler ()
+            {
+                Debug = false,
+                ParseTree = true,
+                Loop = true,
+                Precedence = true,
+                Iterators = true
+            };
             int res = compiler.ParseString (rule, AnglrDeclarations.tokens._anglr_syntax_rule_terminal_, info);
             if (res != 0)
                 return null;
@@ -1170,7 +1184,7 @@ namespace AnglrLibrary
                     m_generatedRuleList.Add (syntax_Rule_);
                 }
                 SymbolToken symbolToken = SymbolTable.insert (new SymbolToken (syntax_Rule_.m__identifier_.text, (uint) AnglrClassificationType.NonTerminalName, null, parserPartSymbol));
-                if (iterator && anglrCompiler.createIterators)
+                if (iterator && Compiler.Iterators)
                     symbolToken.IteratorFlag = true;
                 name = new _name_ (new SyntaxTreeToken ((int) AnglrDeclarations.tokens._identifier_, -1, -1, syntax_Rule_.m__identifier_.text), (int) _name_.production_kind.g__name__3);
                 TraverseCommon (name);

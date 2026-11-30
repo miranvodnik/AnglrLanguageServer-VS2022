@@ -3,6 +3,7 @@
 //
 using System;
 using System.Runtime.Serialization;
+using System.Collections.Generic;
 
 using System;
 using System.Collections;
@@ -55,6 +56,18 @@ namespace Anglr.Parser
 		public int InitialState { get; set; } = 0;
 		public int LastToken { get; set; } = 0;
 		public string LastTokenName { get; set; } = "";
+
+		// run in debug mode
+		public bool Debug { get; set; } = false;
+		// create parse tree
+		public bool ParseTree { get; set; } = true;
+		// generate loop detection functionality
+		public bool Loop { get; set; } = true;
+		// generate precedence grammar
+		public bool Precedence { get; set; } = true;
+		// generate iterator visitors for recursive syntax rules
+		public bool Iterators { get; set; } = true;
+
 #if ANGLR_DEBUGGER
 		public AnglrDebuggerServerBridge AnglrDebugBridgeObj { get; private set; }
 #endif
@@ -580,372 +593,399 @@ namespace Anglr.Parser
 				currentValue = _anglr_definition_with_attribute__1 ((_attribute_list_optional_) valueStack [-2], (_anglr_definition_) valueStack [-1]);
 				break;
 			case 84:
-				currentValue = _anglr_definition__1 ((_single_terminal_definition_) valueStack [-1]);
+				currentValue = _anglr_definition__1 ((_classifier_definition_) valueStack [-1]);
 				break;
 			case 85:
-				currentValue = _anglr_definition__2 ((_single_regex_definition_) valueStack [-1]);
+				currentValue = _anglr_definition__2 ((_single_terminal_definition_) valueStack [-1]);
 				break;
 			case 86:
-				currentValue = _anglr_definition__3 ((_block_of_terminal_definitions_) valueStack [-1]);
+				currentValue = _anglr_definition__3 ((_single_regex_definition_) valueStack [-1]);
 				break;
 			case 87:
-				currentValue = _anglr_definition__4 ((_block_of_regex_definitions_) valueStack [-1]);
+				currentValue = _anglr_definition__4 ((_block_of_terminal_definitions_) valueStack [-1]);
 				break;
 			case 88:
-				currentValue = _single_terminal_definition__1 ((SyntaxTreeToken) valueStack [-2], (_terminal_definition_) valueStack [-1]);
+				currentValue = _anglr_definition__5 ((_block_of_regex_definitions_) valueStack [-1]);
 				break;
 			case 89:
-				currentValue = _single_regex_definition__1 ((SyntaxTreeToken) valueStack [-2], (_regex_definition_) valueStack [-1]);
+				currentValue = _single_terminal_definition__1 ((SyntaxTreeToken) valueStack [-2], (_terminal_definition_) valueStack [-1]);
 				break;
 			case 90:
-				currentValue = _block_of_terminal_definitions__1 ((SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_block_terminal_definitions_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _single_regex_definition__1 ((SyntaxTreeToken) valueStack [-2], (_regex_definition_) valueStack [-1]);
 				break;
 			case 91:
-				currentValue = _block_of_regex_definitions__1 ((SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_block_regex_definitions_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _block_of_terminal_definitions__1 ((SyntaxTreeToken) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (_block_terminal_definitions_optional_) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (_classifier_reference_optional_) valueStack [-1]);
 				break;
 			case 92:
-				currentValue = _terminal_definition__1 ((SyntaxTreeToken) valueStack [-2], (_cstring_optional_) valueStack [-1]);
+				currentValue = _block_of_regex_definitions__1 ((SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_block_regex_definitions_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 93:
+				currentValue = _terminal_definition__1 ((SyntaxTreeToken) valueStack [-3], (_cstring_optional_) valueStack [-2], (_classifier_reference_optional_) valueStack [-1]);
+				break;
+			case 94:
 				currentValue = _regex_definition__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
-			case 95:
+			case 96:
 				currentValue = _block_terminal_definition__1 ((_attribute_list_optional_) valueStack [-2], (_terminal_definition_) valueStack [-1]);
 				break;
-			case 97:
+			case 98:
 				currentValue = _block_regex_definition__1 ((_attribute_list_optional_) valueStack [-2], (_regex_definition_) valueStack [-1]);
 				break;
-			case 98:
-				currentValue = _scanner_part__1 ((_attribute_list_optional_) valueStack [-6], (SyntaxTreeToken) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_regular_expression_list_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+			case 99:
+				currentValue = _classifier_reference__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 100:
-				currentValue = _regular_expression_usage__1 ((SyntaxTreeToken) valueStack [-2], (_actions_optional_) valueStack [-1]);
+				currentValue = _classifier_definition__1 ((SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (_classifier_named_values_) valueStack [-1]);
+				break;
+			case 101:
+				currentValue = _classifier_named_values__1 ((SyntaxTreeToken) valueStack [-3], (_classifier_named_value_set_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 102:
-				currentValue = _action__1 ((_skip_action_) valueStack [-1]);
+				currentValue = _classifier_named_value__1 ((SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 103:
-				currentValue = _action__2 ((_terminal_action_) valueStack [-1]);
-				break;
-			case 104:
-				currentValue = _action__3 ((_event_action_) valueStack [-1]);
+				currentValue = _scanner_part__1 ((_attribute_list_optional_) valueStack [-6], (SyntaxTreeToken) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_regular_expression_list_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 105:
-				currentValue = _action__4 ((_push_action_) valueStack [-1]);
-				break;
-			case 106:
-				currentValue = _action__5 ((_pop_action_) valueStack [-1]);
+				currentValue = _regular_expression_usage__1 ((SyntaxTreeToken) valueStack [-2], (_actions_optional_) valueStack [-1]);
 				break;
 			case 107:
-				currentValue = _skip_action__1 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _action__1 ((_skip_action_) valueStack [-1]);
 				break;
 			case 108:
-				currentValue = _terminal_action__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _action__2 ((_terminal_action_) valueStack [-1]);
 				break;
 			case 109:
-				currentValue = _event_action__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _action__3 ((_event_action_) valueStack [-1]);
 				break;
 			case 110:
-				currentValue = _push_action__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _action__4 ((_push_action_) valueStack [-1]);
 				break;
 			case 111:
-				currentValue = _pop_action__1 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _action__5 ((_pop_action_) valueStack [-1]);
 				break;
 			case 112:
-				currentValue = _lexer_part__1 ((_attribute_list_optional_) valueStack [-6], (SyntaxTreeToken) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_attribute_list_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _skip_action__1 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 113:
-				currentValue = _parser_part__1 ((_attribute_list_optional_) valueStack [-6], (SyntaxTreeToken) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_anglr_syntax_rule_list_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _terminal_action__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				break;
+			case 114:
+				currentValue = _event_action__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 115:
-				currentValue = _anglr_syntax_rule__1 ((_attribute_list_optional_) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_anglr_syntax_production_list_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _push_action__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 116:
-				currentValue = _anglr_syntax_rule__2 ((_attribute_list_optional_) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_anglr_syntax_rule_list_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _pop_action__1 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 117:
-				currentValue = _anglr_nested_rule__1 ((_anglr_syntax_production_list_name_optional_) valueStack [-2], (_anglr_syntax_production_list_) valueStack [-1]);
+				currentValue = _lexer_part__1 ((_attribute_list_optional_) valueStack [-6], (SyntaxTreeToken) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_attribute_list_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 118:
-				currentValue = _anglr_syntax_production_list_name__1 ((SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _parser_part__1 ((_attribute_list_optional_) valueStack [-6], (SyntaxTreeToken) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_anglr_syntax_rule_list_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				break;
+			case 120:
+				currentValue = _anglr_syntax_rule__1 ((_attribute_list_optional_) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_anglr_syntax_production_list_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 121:
-				currentValue = _anglr_syntax_production__1 ((_production_name_optional_) valueStack [-3], (_name_list_) valueStack [-2], (_priority_assoc_specification_optional_) valueStack [-1]);
+				currentValue = _anglr_syntax_rule__2 ((_attribute_list_optional_) valueStack [-5], (SyntaxTreeToken) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_anglr_syntax_rule_list_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 122:
-				currentValue = _anglr_syntax_production__2 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _anglr_nested_rule__1 ((_anglr_syntax_production_list_name_optional_) valueStack [-2], (_anglr_syntax_production_list_) valueStack [-1]);
 				break;
 			case 123:
-				currentValue = _production_name__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
-				break;
-			case 124:
-				currentValue = _priority_assoc_specification__1 ((_priority_specification_) valueStack [-2], (_associativity_specification_) valueStack [-1]);
-				break;
-			case 125:
-				currentValue = _priority_assoc_specification__2 ((_associativity_specification_) valueStack [-2], (_priority_specification_) valueStack [-1]);
+				currentValue = _anglr_syntax_production_list_name__1 ((SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 126:
-				currentValue = _priority_assoc_specification__3 ((_priority_specification_) valueStack [-1]);
+				currentValue = _anglr_syntax_production__1 ((_production_name_optional_) valueStack [-3], (_name_list_) valueStack [-2], (_priority_assoc_specification_optional_) valueStack [-1]);
 				break;
 			case 127:
-				currentValue = _priority_assoc_specification__4 ((_associativity_specification_) valueStack [-1]);
+				currentValue = _anglr_syntax_production__2 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 128:
-				currentValue = _priority_assoc_specification__5 ((_priority_specification_) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (_associativity_specification_) valueStack [-1]);
+				currentValue = _production_name__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 129:
-				currentValue = _priority_assoc_specification__6 ((_associativity_specification_) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (_priority_specification_) valueStack [-1]);
+				currentValue = _priority_assoc_specification__1 ((_priority_specification_) valueStack [-2], (_associativity_specification_) valueStack [-1]);
 				break;
 			case 130:
-				currentValue = _priority_specification__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _priority_assoc_specification__2 ((_associativity_specification_) valueStack [-2], (_priority_specification_) valueStack [-1]);
 				break;
 			case 131:
-				currentValue = _priority_specification__2 ((SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _priority_assoc_specification__3 ((_priority_specification_) valueStack [-1]);
 				break;
 			case 132:
-				currentValue = _associativity_specification__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _priority_assoc_specification__4 ((_associativity_specification_) valueStack [-1]);
 				break;
 			case 133:
-				currentValue = _associativity_specification__2 ((SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _priority_assoc_specification__5 ((_priority_specification_) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (_associativity_specification_) valueStack [-1]);
 				break;
 			case 134:
-				currentValue = _associativity_specification__3 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _priority_assoc_specification__6 ((_associativity_specification_) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (_priority_specification_) valueStack [-1]);
 				break;
 			case 135:
-				currentValue = _associativity_specification__4 ((SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _priority_specification__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				break;
+			case 136:
+				currentValue = _priority_specification__2 ((SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				break;
+			case 137:
+				currentValue = _associativity_specification__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				break;
+			case 138:
+				currentValue = _associativity_specification__2 ((SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 139:
-				currentValue = _marker__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _associativity_specification__3 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 140:
-				currentValue = _g_name__1 ((_name_) valueStack [-1]);
-				break;
-			case 141:
-				currentValue = _g_name__2 ((SyntaxTreeToken) valueStack [-3], (_anglr_nested_rule_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
-				break;
-			case 142:
-				currentValue = _g_name__3 ((_g_name_) valueStack [-2], (_cardinality_delimiter_) valueStack [-1]);
-				break;
-			case 143:
-				currentValue = _name__1 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _associativity_specification__4 ((SyntaxTreeToken) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 144:
-				currentValue = _name__2 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _marker__1 ((SyntaxTreeToken) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 145:
-				currentValue = _name__3 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _g_name__1 ((_name_) valueStack [-1]);
 				break;
 			case 146:
-				currentValue = _cardinality_delimiter__1 ((_cardinality_) valueStack [-2], (_delimiter_optional_) valueStack [-1]);
+				currentValue = _g_name__2 ((SyntaxTreeToken) valueStack [-3], (_anglr_nested_rule_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 147:
-				currentValue = _cardinality__1 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _g_name__3 ((_g_name_) valueStack [-2], (_cardinality_delimiter_) valueStack [-1]);
 				break;
 			case 148:
-				currentValue = _cardinality__2 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _name__1 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 149:
-				currentValue = _cardinality__3 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _name__2 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 150:
-				currentValue = _cardinality__4 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _name__3 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 151:
-				currentValue = _cardinality__5 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _cardinality_delimiter__1 ((_cardinality_) valueStack [-2], (_delimiter_optional_) valueStack [-1]);
 				break;
 			case 152:
-				currentValue = _cardinality__6 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _cardinality__1 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 153:
-				currentValue = _cardinality__7 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _cardinality__2 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 154:
-				currentValue = _cardinality__8 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _cardinality__3 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 155:
-				currentValue = _cardinality__9 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _cardinality__4 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 156:
-				currentValue = _cardinality__10 ((SyntaxTreeToken) valueStack [-5], (_number_optional_) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_number_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _cardinality__5 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 157:
-				currentValue = _delimiter__1 ((SyntaxTreeToken) valueStack [-3], (_anglr_nested_rule_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
+				currentValue = _cardinality__6 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 158:
-				currentValue = _attribute_list_optional__1 ();
+				currentValue = _cardinality__7 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 159:
-				currentValue = _attribute_list_optional__2 ((_attribute_list_) valueStack [-1]);
+				currentValue = _cardinality__8 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 160:
-				currentValue = _name_value_list_optional__1 ();
+				currentValue = _cardinality__9 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 161:
-				currentValue = _name_value_list_optional__2 ((_name_value_list_) valueStack [-1]);
+				currentValue = _cardinality__10 ((SyntaxTreeToken) valueStack [-5], (_number_optional_) valueStack [-4], (SyntaxTreeToken) valueStack [-3], (_number_optional_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 162:
-				currentValue = _anglr_file_part_list_optional__1 ();
+				currentValue = _delimiter__1 ((SyntaxTreeToken) valueStack [-3], (_anglr_nested_rule_) valueStack [-2], (SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 163:
-				currentValue = _anglr_file_part_list_optional__2 ((_anglr_file_part_list_) valueStack [-1]);
+				currentValue = _attribute_list_optional__1 ();
 				break;
 			case 164:
-				currentValue = _anglr_definition_list_optional__1 ();
+				currentValue = _attribute_list_optional__2 ((_attribute_list_) valueStack [-1]);
 				break;
 			case 165:
-				currentValue = _anglr_definition_list_optional__2 ((_anglr_definition_list_) valueStack [-1]);
+				currentValue = _name_value_list_optional__1 ();
 				break;
 			case 166:
-				currentValue = _block_terminal_definitions_optional__1 ();
+				currentValue = _name_value_list_optional__2 ((_name_value_list_) valueStack [-1]);
 				break;
 			case 167:
-				currentValue = _block_terminal_definitions_optional__2 ((_block_terminal_definitions_) valueStack [-1]);
+				currentValue = _anglr_file_part_list_optional__1 ();
 				break;
 			case 168:
-				currentValue = _block_regex_definitions_optional__1 ();
+				currentValue = _anglr_file_part_list_optional__2 ((_anglr_file_part_list_) valueStack [-1]);
 				break;
 			case 169:
-				currentValue = _block_regex_definitions_optional__2 ((_block_regex_definitions_) valueStack [-1]);
+				currentValue = _anglr_definition_list_optional__1 ();
 				break;
 			case 170:
-				currentValue = _regular_expression_list_optional__1 ();
+				currentValue = _anglr_definition_list_optional__2 ((_anglr_definition_list_) valueStack [-1]);
 				break;
 			case 171:
-				currentValue = _regular_expression_list_optional__2 ((_regular_expression_list_) valueStack [-1]);
+				currentValue = _block_terminal_definitions_optional__1 ();
 				break;
 			case 172:
-				currentValue = _actions_optional__1 ();
+				currentValue = _block_terminal_definitions_optional__2 ((_block_terminal_definitions_) valueStack [-1]);
 				break;
 			case 173:
-				currentValue = _actions_optional__2 ((_actions_) valueStack [-1]);
+				currentValue = _block_regex_definitions_optional__1 ();
 				break;
 			case 174:
-				currentValue = _anglr_syntax_rule_list_optional__1 ();
+				currentValue = _block_regex_definitions_optional__2 ((_block_regex_definitions_) valueStack [-1]);
 				break;
 			case 175:
-				currentValue = _anglr_syntax_rule_list_optional__2 ((_anglr_syntax_rule_list_) valueStack [-1]);
+				currentValue = _regular_expression_list_optional__1 ();
 				break;
 			case 176:
-				currentValue = _anglr_syntax_production_list_name_optional__1 ();
+				currentValue = _regular_expression_list_optional__2 ((_regular_expression_list_) valueStack [-1]);
 				break;
 			case 177:
-				currentValue = _anglr_syntax_production_list_name_optional__2 ((_anglr_syntax_production_list_name_) valueStack [-1]);
+				currentValue = _actions_optional__1 ();
 				break;
 			case 178:
-				currentValue = _production_name_optional__1 ();
+				currentValue = _actions_optional__2 ((_actions_) valueStack [-1]);
 				break;
 			case 179:
-				currentValue = _production_name_optional__2 ((_production_name_) valueStack [-1]);
+				currentValue = _anglr_syntax_rule_list_optional__1 ();
 				break;
 			case 180:
-				currentValue = _priority_assoc_specification_optional__1 ();
+				currentValue = _anglr_syntax_rule_list_optional__2 ((_anglr_syntax_rule_list_) valueStack [-1]);
 				break;
 			case 181:
-				currentValue = _priority_assoc_specification_optional__2 ((_priority_assoc_specification_) valueStack [-1]);
+				currentValue = _anglr_syntax_production_list_name_optional__1 ();
 				break;
 			case 182:
-				currentValue = _marker_list_optional__1 ();
+				currentValue = _anglr_syntax_production_list_name_optional__2 ((_anglr_syntax_production_list_name_) valueStack [-1]);
 				break;
 			case 183:
-				currentValue = _marker_list_optional__2 ((_marker_list_) valueStack [-1]);
+				currentValue = _production_name_optional__1 ();
 				break;
 			case 184:
-				currentValue = _delimiter_optional__1 ();
+				currentValue = _production_name_optional__2 ((_production_name_) valueStack [-1]);
 				break;
 			case 185:
-				currentValue = _delimiter_optional__2 ((_delimiter_) valueStack [-1]);
+				currentValue = _priority_assoc_specification_optional__1 ();
 				break;
 			case 186:
-				currentValue = _cstring_optional__1 ();
+				currentValue = _priority_assoc_specification_optional__2 ((_priority_assoc_specification_) valueStack [-1]);
 				break;
 			case 187:
-				currentValue = _cstring_optional__2 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _marker_list_optional__1 ();
 				break;
 			case 188:
-				currentValue = _number_optional__1 ();
+				currentValue = _marker_list_optional__2 ((_marker_list_) valueStack [-1]);
 				break;
 			case 189:
-				currentValue = _number_optional__2 ((SyntaxTreeToken) valueStack [-1]);
+				currentValue = _delimiter_optional__1 ();
 				break;
 			case 190:
-				currentValue = _attribute_list__1 ((_attribute_) valueStack [-1]);
+				currentValue = _delimiter_optional__2 ((_delimiter_) valueStack [-1]);
 				break;
 			case 191:
-				currentValue = _attribute_list__2 ((_attribute_list_) valueStack [-2], (_attribute_) valueStack [-1]);
+				currentValue = _cstring_optional__1 ();
+				break;
+			case 192:
+				currentValue = _cstring_optional__2 ((SyntaxTreeToken) valueStack [-1]);
+				break;
+			case 193:
+				currentValue = _number_optional__1 ();
 				break;
 			case 194:
-				currentValue = _name_value_list__1 ((_name_value_pair_) valueStack [-1]);
+				currentValue = _number_optional__2 ((SyntaxTreeToken) valueStack [-1]);
 				break;
 			case 195:
-				currentValue = _name_value_list__2 ((_name_value_list_) valueStack [-2], (_name_value_pair_) valueStack [-1]);
+				currentValue = _attribute_list__1 ((_attribute_) valueStack [-1]);
 				break;
 			case 196:
-				currentValue = _anglr_file__1 ();
-				break;
-			case 197:
-				currentValue = _anglr_file__2 ((_anglr_file_part_list_) valueStack [-1]);
-				break;
-			case 198:
-				currentValue = _anglr_file_part_list__1 ((_anglr_file_part_) valueStack [-1]);
+				currentValue = _attribute_list__2 ((_attribute_list_) valueStack [-2], (_attribute_) valueStack [-1]);
 				break;
 			case 199:
+				currentValue = _name_value_list__1 ((_name_value_pair_) valueStack [-1]);
+				break;
+			case 200:
+				currentValue = _name_value_list__2 ((_name_value_list_) valueStack [-2], (_name_value_pair_) valueStack [-1]);
+				break;
+			case 201:
+				currentValue = _anglr_file__1 ();
+				break;
+			case 202:
+				currentValue = _anglr_file__2 ((_anglr_file_part_list_) valueStack [-1]);
+				break;
+			case 203:
+				currentValue = _anglr_file_part_list__1 ((_anglr_file_part_) valueStack [-1]);
+				break;
+			case 204:
 				currentValue = _anglr_file_part_list__2 ((_anglr_file_part_list_) valueStack [-2], (_anglr_file_part_) valueStack [-1]);
 				break;
-			case 208:
+			case 213:
 				currentValue = _anglr_definition_list__1 ((_anglr_definition_with_attribute_) valueStack [-1]);
 				break;
-			case 209:
+			case 214:
 				currentValue = _anglr_definition_list__2 ((_anglr_definition_list_) valueStack [-2], (_anglr_definition_with_attribute_) valueStack [-1]);
 				break;
-			case 218:
+			case 219:
+				currentValue = _classifier_reference_optional__1 ();
+				break;
+			case 220:
+				currentValue = _classifier_reference_optional__2 ((_classifier_reference_) valueStack [-1]);
+				break;
+			case 227:
 				currentValue = _block_terminal_definitions__1 ((_block_terminal_definition_) valueStack [-1]);
 				break;
-			case 219:
+			case 228:
 				currentValue = _block_terminal_definitions__2 ((_block_terminal_definitions_) valueStack [-2], (_block_terminal_definition_) valueStack [-1]);
 				break;
-			case 222:
+			case 231:
 				currentValue = _block_regex_definitions__1 ((_block_regex_definition_) valueStack [-1]);
 				break;
-			case 223:
+			case 232:
 				currentValue = _block_regex_definitions__2 ((_block_regex_definitions_) valueStack [-2], (_block_regex_definition_) valueStack [-1]);
 				break;
-			case 230:
+			case 235:
+				currentValue = _classifier_named_value_set__1 ((_classifier_named_value_) valueStack [-1]);
+				break;
+			case 236:
+				currentValue = _classifier_named_value_set__2 ((_classifier_named_value_set_) valueStack [-2], (_classifier_named_value_) valueStack [-1]);
+				break;
+			case 241:
 				currentValue = _regular_expression_list__1 ((_regular_expression_usage_) valueStack [-1]);
 				break;
-			case 231:
+			case 242:
 				currentValue = _regular_expression_list__2 ((_regular_expression_list_) valueStack [-2], (_regular_expression_usage_) valueStack [-1]);
 				break;
-			case 234:
+			case 245:
 				currentValue = _actions__1 ((_action_) valueStack [-1]);
 				break;
-			case 235:
+			case 246:
 				currentValue = _actions__2 ((_actions_) valueStack [-2], (_action_) valueStack [-1]);
 				break;
-			case 244:
+			case 255:
 				currentValue = _anglr_syntax_rule_list__1 ((_anglr_syntax_rule_) valueStack [-1]);
 				break;
-			case 245:
+			case 256:
 				currentValue = _anglr_syntax_rule_list__2 ((_anglr_syntax_rule_list_) valueStack [-2], (_anglr_syntax_rule_) valueStack [-1]);
 				break;
-			case 254:
+			case 265:
 				currentValue = _anglr_syntax_production_list__1 ((_anglr_syntax_production_) valueStack [-1]);
 				break;
-			case 255:
+			case 266:
 				currentValue = _anglr_syntax_production_list__2 ((_anglr_syntax_production_list_) valueStack [-3], (SyntaxTreeToken) valueStack [-2], (_anglr_syntax_production_) valueStack [-1]);
 				break;
-			case 262:
+			case 273:
 				currentValue = _name_list__1 ((_marker_list_optional_) valueStack [-1]);
 				break;
-			case 263:
+			case 274:
 				currentValue = _name_list__2 ((_name_list_) valueStack [-3], (_g_name_) valueStack [-2], (_marker_list_optional_) valueStack [-1]);
 				break;
-			case 264:
+			case 275:
 				currentValue = _marker_list__1 ((_marker_) valueStack [-1]);
 				break;
-			case 265:
+			case 276:
 				currentValue = _marker_list__2 ((_marker_list_) valueStack [-2], (_marker_) valueStack [-1]);
 				break;
-			case 272:
+			case 283:
 			break;
 			}
 			return currentValue;
@@ -999,6 +1039,14 @@ namespace Anglr.Parser
 				AnglrLogger?.DebugRawLine ("_block_regex_definitions_.g_counter = " + _block_regex_definitions_.g_counter);
 			if (_block_regex_definition_.g_counter != 0)
 				AnglrLogger?.DebugRawLine ("_block_regex_definition_.g_counter = " + _block_regex_definition_.g_counter);
+			if (_classifier_reference_.g_counter != 0)
+				AnglrLogger?.DebugRawLine ("_classifier_reference_.g_counter = " + _classifier_reference_.g_counter);
+			if (_classifier_definition_.g_counter != 0)
+				AnglrLogger?.DebugRawLine ("_classifier_definition_.g_counter = " + _classifier_definition_.g_counter);
+			if (_classifier_named_values_.g_counter != 0)
+				AnglrLogger?.DebugRawLine ("_classifier_named_values_.g_counter = " + _classifier_named_values_.g_counter);
+			if (_classifier_named_value_.g_counter != 0)
+				AnglrLogger?.DebugRawLine ("_classifier_named_value_.g_counter = " + _classifier_named_value_.g_counter);
 			if (_scanner_part_.g_counter != 0)
 				AnglrLogger?.DebugRawLine ("_scanner_part_.g_counter = " + _scanner_part_.g_counter);
 			if (_regular_expression_list_.g_counter != 0)
@@ -1091,48 +1139,44 @@ namespace Anglr.Parser
 				AnglrLogger?.DebugRawLine ("_cstring_optional_.g_counter = " + _cstring_optional_.g_counter);
 			if (_number_optional_.g_counter != 0)
 				AnglrLogger?.DebugRawLine ("_number_optional_.g_counter = " + _number_optional_.g_counter);
+			if (_classifier_reference_optional_.g_counter != 0)
+				AnglrLogger?.DebugRawLine ("_classifier_reference_optional_.g_counter = " + _classifier_reference_optional_.g_counter);
+			if (_classifier_named_value_set_.g_counter != 0)
+				AnglrLogger?.DebugRawLine ("_classifier_named_value_set_.g_counter = " + _classifier_named_value_set_.g_counter);
 			if (SyntaxTreeToken.g_counter != 0)
 				AnglrLogger?.DebugRawLine ("SyntaxTreeToken.g_counter = " + SyntaxTreeToken.g_counter);
 		}
 
-		bool ParserInterface.checkLoopDetection () => loopDetection;
-		bool ParserInterface.checkDebug () => debug;
-		bool ParserInterface.checkCreateParseTree () => createParseTree;
-		ParserToken ParserInterface.getToken () => token;
-		int ParserInterface.magicNumber () => g_magicNumber;
-		int ParserInterface.minTerminalCode () => g_minTerminalCode;
-		int [] ParserInterface.terminalCodes () => g_terminalCodes;
-		string [] ParserInterface.terminalNames () => g_terminalNames;
-		int ParserInterface.minNonTerminalCode () => g_minNonTerminalCode;
-		int [] ParserInterface.nonTerminalCodes () => g_nonTerminalCodes;
-		string [] ParserInterface.nonTerminalNames () => g_nonTerminalNames;
-		int [] ParserInterface.glrcheck () => g_glrcheck;
-		int [] ParserInterface.glrstate () => g_glrstate;
-		int [] ParserInterface.glrcells () => g_glrcells;
-		int [] ParserInterface.check () => g_check;
-		int [] ParserInterface.state () => g_state;
-		int [] ParserInterface.shiftDelta () => g_shiftDelta;
-		int [] ParserInterface.gotoDelta () => g_gotoDelta;
-		int [] ParserInterface.productionLengths () => g_productionLengths;
-		int [] ParserInterface.productionRules () => g_productionRules;
-		int [] ParserInterface.defaultGoto () => g_defaultGoto;
-		int [] ParserInterface.rcheck () => g_rcheck;
-		int [] ParserInterface.rstate () => g_rstate;
-		int [] ParserInterface.reductions () => g_reductions;
-
-		public static bool debug { get; set; } = false;
-		public static bool createParseTree { get; set; } = false;
-		public static bool loopDetection { get; set; } = false;
-
-		private static bool g_debug = false;
-		private static bool g_createParseTree = false;
-		private static bool g_loopDetection = false;
+		public bool checkLoopDetection () => Loop;
+		public bool checkDebug () => Debug;
+		public bool checkCreateParseTree () => ParseTree;
+		public ParserToken getToken () => token;
+		public int magicNumber () => g_magicNumber;
+		public int minTerminalCode () => g_minTerminalCode;
+		public int [] terminalCodes () => g_terminalCodes;
+		public string [] terminalNames () => g_terminalNames;
+		public int minNonTerminalCode () => g_minNonTerminalCode;
+		public int [] nonTerminalCodes () => g_nonTerminalCodes;
+		public string [] nonTerminalNames () => g_nonTerminalNames;
+		public int [] glrcheck () => g_glrcheck;
+		public int [] glrstate () => g_glrstate;
+		public int [] glrcells () => g_glrcells;
+		public int [] check () => g_check;
+		public int [] state () => g_state;
+		public int [] shiftDelta () => g_shiftDelta;
+		public int [] gotoDelta () => g_gotoDelta;
+		public int [] productionLengths () => g_productionLengths;
+		public int [] productionRules () => g_productionRules;
+		public int [] defaultGoto () => g_defaultGoto;
+		public int [] rcheck () => g_rcheck;
+		public int [] rstate () => g_rstate;
+		public int [] reductions () => g_reductions;
 
 		public ParserToken token { get; private set; }
 		public stackset stackSet { get; private set; }
 		public parselist parseList { get; private set; }
 
-		internal readonly static int g_magicNumber = 3265532;
+		internal readonly static int g_magicNumber = 3333409;
 
 		internal readonly static int g_minTerminalCode = 258;
 		internal readonly static int[] g_terminalCodes = 
@@ -1148,7 +1192,7 @@ namespace Anglr.Parser
 			   338,    339,    340,    341,    342,    343,    344,    345,    346,    347, 
 			   348,    349,    350,    351,    352,    353,    354,    355,    356,    357, 
 			   358,    359,    360,    361,    362,    363,    364,    365,    366,    367, 
-			   368,    369, 
+			   368,    369,    370,    371, 
 		};
 
 		internal readonly static string[] g_terminalNames = 
@@ -1182,6 +1226,8 @@ namespace Anglr.Parser
 			"<empty>",
 			"<identifier>",
 			"<terminal>",
+			"<classifier>",
+			"<use>",
 			"<general>",
 			"<declarations>",
 			"<regex>",
@@ -1267,16 +1313,17 @@ namespace Anglr.Parser
 			"<number optional terminal>",
 		};
 
-		internal readonly static int g_minNonTerminalCode = 370;
+		internal readonly static int g_minNonTerminalCode = 372;
 		internal readonly static int[] g_nonTerminalCodes = 
 		{
-			   370,    371,    372,    373,    374,    375,    376,    377,    378,    379, 
-			   380,    381,    382,    383,    384,    385,    386,    387,    388,    389, 
-			   390,    391,    392,    393,    394,    395,    396,    397,    398,    399, 
-			   400,    401,    402,    403,    404,    405,    406,    407,    408,    409, 
-			   410,    411,    412,    413,    414,    415,    416,    417,    418,    419, 
-			   420,    421,    422,    423,    424,    425,    426,    427,    428,    429, 
-			   430,    431,    432,    433,    434,    435,    436,    437,    438, 
+			   372,    373,    374,    375,    376,    377,    378,    379,    380,    381, 
+			   382,    383,    384,    385,    386,    387,    388,    389,    390,    391, 
+			   392,    393,    394,    395,    396,    397,    398,    399,    400,    401, 
+			   402,    403,    404,    405,    406,    407,    408,    409,    410,    411, 
+			   412,    413,    414,    415,    416,    417,    418,    419,    420,    421, 
+			   422,    423,    424,    425,    426,    427,    428,    429,    430,    431, 
+			   432,    433,    434,    435,    436,    437,    438,    439,    440,    441, 
+			   442,    443,    444,    445,    446, 
 		};
 
 		internal readonly static string[] g_nonTerminalNames = 
@@ -1304,6 +1351,10 @@ namespace Anglr.Parser
 			"<block terminal definition>",
 			"<block regex definitions>",
 			"<block regex definition>",
+			"<classifier reference>",
+			"<classifier definition>",
+			"<classifier named values>",
+			"<classifier named value>",
 			"<scanner part>",
 			"<regular expression list>",
 			"<regular expression usage>",
@@ -1350,6 +1401,8 @@ namespace Anglr.Parser
 			"<delimiter optional>",
 			"<cstring optional>",
 			"<number optional>",
+			"<classifier reference optional>",
+			"<classifier named value set>",
 		};
 
 		internal readonly static int[] g_glrcheck =
@@ -1367,7 +1420,7 @@ namespace Anglr.Parser
 		internal readonly static int[] g_check =
 		{
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,      1,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      1,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
@@ -1393,51 +1446,54 @@ namespace Anglr.Parser
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,    266,      0, 
-			     0,      0,      0,      0,      0,      0,      0,    266,    268,    259, 
-			   271,    260,    260,    268,    258,    269,    263,      0,    285,    270, 
-			   286,    286,    267,    289,    286,    289,    289,    285,    285,    284, 
-			   283,    271,    267,    302,    303,    304,    305,    306,    307,    308, 
+			     0,      0,      0,      0,      0,      0,      0,      0,    258,    268, 
+			   262,    271,    268,    266,    269,    260,    260,    263,    285,    259, 
+			   286,    287,    286,    286,    285,    291,    291,    285,    284,    291, 
+			   282,    283,    283,    285,    270,    304,    305,    306,    307,    308, 
 			   309,    310,    311,    312,    313,    314,    315,    316,    317,    318, 
 			   319,    320,    321,    322,    323,    324,    325,    326,    327,    328, 
 			   329,    330,    331,    332,    333,    334,    335,    336,    337,    338, 
 			   339,    340,    341,    342,    343,    344,    345,    346,    347,    348, 
 			   349,    350,    351,    352,    353,    354,    355,    356,    357,    358, 
 			   359,    360,    361,    362,    363,    364,    365,    366,    367,    368, 
-			   369,    295,    297,    298,    299,    300,    301,    297,    299,    298, 
-			   293,    294,    300,    293,    301,    294,    262,    282,    283,    296, 
-			   285,    285,    288,    295,    287,    287,    288,    260,    290,    291, 
-			   292,    260,    260,    290,    285,    285,    282,    283,    285,    285, 
-			   273,    274,    275,    276,    277,    278,    279,    280,    281,    291, 
-			   285,    292,    270,    285,    285,    270,    285,    285,    259,    285, 
-			   259,    283,    285,    260,    285,    285,    285,    262,    283,    285, 
-			   285,    296,    264,    283,    271,    285,    264,    264,    296,    264, 
-			   264,    261,    261,    258,    261,    261,    371,    282,    283,    373, 
-			   285,    260,    265,    294,    293,    265,    372,    272,    293,    294, 
-			   269,    265,    265,    265,    273,    274,    275,    276,    277,    278, 
-			   279,    280,    281,    374,    381,    383,    376,    386,    377,    389, 
-			   378,    392,    395,    379,    398,    380,    401,    405,    410,    421, 
-			   384,    412,    385,    419,    432,    387,    433,    437,      0,    388, 
-			   436,    434,    390,      0,      0,    423,    391,      0,      0,    393, 
-			     0,    394,    423,    423,      0,      0,    423,    396,      0,    397, 
-			   400,      0,    399,      0,      0,    423,    402,    423,    423,    403, 
-			     0,    376,      0,      0,    404,    423,    372,      0,    423,    423, 
-			   374,    408,    406,      0,    377,      0,      0,      0,      0,    423, 
-			   381,      0,    382,    423,      0,      0,    413,      0,    411,    423, 
-			   414,    390,    388,      0,    416,    387,    417,      0,      0,    418, 
-			     0,    392,    420,      0,      0,    422,      0,    423,      0,    423, 
-			   423,    423,      0,    423,    395,    397,      0,      0,    406,      0, 
-			     0,      0,    423,      0,    423,    409,      0,    435,      0,      0, 
-			     0,      0,    423,      0,      0,    423,    414,    430,    415,    407, 
-			   407,    417,    413,      0,    413,    410,      0,      0,    409,      0, 
-			     0,    414,      0,      0,    424,      0,      0,    423,      0,    423, 
-			     0,    427,      0,    438,    428,    423,    423,    423,    423,      0, 
-			   426,    423,      0,    435,    431,    429,      0,      0,    438,    431, 
+			   369,    370,    371,    297,    299,    300,    301,    302,    303,    299, 
+			   301,    300,    295,    296,    302,    295,    303,    296,    282,    283, 
+			   260,    285,    298,    285,    289,    290,    289,    292,    293,    294, 
+			   290,    285,    260,    273,    274,    275,    276,    277,    278,    279, 
+			   280,    281,    260,    292,    297,    293,    285,    285,    285,    294, 
+			   285,    285,    285,    270,    259,    270,    259,    285,    285,    283, 
+			   285,    270,    285,    285,    285,    285,    260,    285,    283,    288, 
+			   285,    271,    298,    262,    267,    267,    283,    271,    285,    264, 
+			   264,    298,    264,    264,    264,    260,    285,    261,    261,    285, 
+			   261,    296,    295,    282,    283,    260,    285,    261,    265,    265, 
+			   270,    373,    265,    258,    269,    265,    295,    296,    273,    274, 
+			   275,    276,    277,    278,    279,    280,    281,    272,    265,    261, 
+			   375,    283,    374,    379,    381,    376,    385,    388,    378,    387, 
+			   400,    399,    401,    380,    405,    402,    382,    403,    411,    383, 
+			   414,    416,    419,    285,    386,    423,    389,    428,    441,    390, 
+			     0,    443,    438,      0,    439,    391,    429,      0,    442,    441, 
+			   392,    429,    393,      0,    394,      0,      0,      0,      0,      0, 
+			     0,      0,    429,      0,      0,    404,      0,      0,      0,      0, 
+			     0,      0,    429,    429,      0,    429,      0,      0,    378,      0, 
+			   406,      0,      0,    429,    407,    409,    408,    429,    429,    429, 
+			   410,    412,    374,    379,    383,      0,    384,    376,      0,      0, 
+			   418,      0,    389,    417,    420,    429,      0,      0,    429,    429, 
+			   422,      0,      0,    424,    392,      0,      0,    425,      0,    426, 
+			     0,    390,    427,    394,      0,      0,      0,      0,    429,      0, 
+			     0,    429,    429,    429,    401,      0,    429,    403,      0,      0, 
+			   429,      0,      0,      0,      0,      0,      0,      0,    412,      0, 
+			     0,    429,    415,      0,    413,      0,      0,      0,    429,    421, 
+			   420,    419,    423,    413,    398,    429,      0,    416,    436,      0, 
+			   415,      0,    420,    419,      0,    430,    429,      0,    429,      0, 
+			   433,      0,    429,    434,      0,      0,    440,    429,    444,    429, 
+			   437,    429,    432,    429,    435,      0,      0,      0,      0,      0, 
+			   444,    437,    445, 
 		};
 
 		internal readonly static int[] g_state =
 		{
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,    234,      0,      0,      0,      0, 
+			     0,      0,      0,      0,    236,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
@@ -1463,121 +1519,128 @@ namespace Anglr.Parser
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,     70,      0, 
-			     0,      0,      0,      0,      0,      0,      0,    204,    163,    308, 
-			   157,    247,    249,    163,    268,    177,    307,      0,     74,    237, 
-			    98,    105,    309,     99,    109,    107,    111,    113,    115,    162, 
-			   230,    298,    310,      5,      6,      7,      8,      9,     23,     24, 
-			    25,     26,     27,     28,     29,     30,     31,     32,     33,     34, 
-			     1,      2,      3,      4,     10,     11,     12,     13,     14,     15, 
-			    16,     17,     18,     19,     20,     21,     22,     35,     36,     39, 
-			    40,     41,     42,     43,     37,     38,     45,     44,     46,     47, 
-			    48,     49,     50,     51,     52,     53,     54,     55,     56,     57, 
-			    58,     59,     60,     61,     62,     63,     64,     65,     66,     67, 
-			    68,    127,    131,    132,    133,    134,    135,    131,    133,    132, 
-			   169,    170,    134,    169,    135,    170,    184,    185,    186,    232, 
-			   187,    235,    241,    252,    240,    240,    241,    200,    242,    243, 
-			   244,    247,    249,    242,    259,    260,    185,    186,    261,    187, 
-			   191,    192,    193,    194,    195,    196,    197,    198,    199,    243, 
-			   264,    244,    271,    265,    267,    273,    113,    115,    275,    279, 
-			   277,    288,    289,    297,    290,    291,    292,    184,    272,    293, 
-			   274,    301,    311,    302,    296,    303,    312,    313,    270,    314, 
-			   315,    316,    317,    268,    327,    328,     71,    185,    186,     75, 
-			   187,    200,    329,    170,    169,    330,     73,    326,    169,    170, 
-			   177,    331,    332,    333,    191,    192,    193,    194,    195,    196, 
-			   197,    198,    199,     77,     97,    106,     88,    112,     89,    117, 
-			    90,    124,    130,     92,    144,     94,    147,    153,    168,    203, 
-			   108,    171,    110,    190,    223,    114,    224,    251,      0,    116, 
-			   285,    300,    120,      0,      0,    155,    121,      0,      0,    125, 
-			     0,    128,    123,    119,      0,      0,     96,    136,      0,    143, 
-			   146,      0,    145,      0,      0,     91,    148,     93,     96,    149, 
-			     0,    210,      0,      0,    151,    119,    236,      0,    123,    126, 
-			   238,    161,    156,      0,    239,      0,      0,      0,      0,    150, 
-			   245,      0,    246,    152,      0,      0,    174,      0,    176,    155, 
-			   175,    253,    256,      0,    182,    254,    183,      0,      0,    188, 
-			     0,    255,    201,      0,      0,    205,      0,    206,      0,     96, 
-			   119,    123,      0,    155,    258,    262,      0,      0,    263,      0, 
-			     0,      0,     96,      0,    119,    266,      0,    227,      0,      0, 
-			     0,      0,    123,      0,      0,    155,    276,    257,    269,    282, 
-			   286,    281,    278,      0,    305,    299,      0,      0,    318,      0, 
-			     0,    304,      0,      0,    287,      0,      0,    119,      0,    123, 
-			     0,    294,      0,    284,    295,    321,    155,     96,    324,      0, 
-			   322,    155,      0,    306,    319,    323,      0,      0,    320,    325, 
+			     0,      0,      0,      0,      0,      0,      0,      0,    271,    165, 
+			   186,    159,    165,    206,    179,    250,    252,    314,     74,    315, 
+			    99,     98,    107,    111,    115,    100,    109,    117,    164,    113, 
+			   187,    188,    232,    189,    239,      5,      6,      7,      8,      9, 
+			    23,     24,     25,     26,     27,     28,     29,     30,     31,     32, 
+			    33,     34,      1,      2,      3,      4,     10,     11,     12,     13, 
+			    14,     15,     16,     17,     18,     19,     20,     21,     22,     35, 
+			    36,     39,     40,     41,     42,     43,     37,     38,     45,     44, 
+			    46,     47,     48,     49,     50,     51,     52,     53,     54,     55, 
+			    56,     57,     58,     59,     60,     61,     62,     63,     64,     65, 
+			    66,     67,     68,    129,    133,    134,    135,    136,    137,    133, 
+			   135,    134,    171,    172,    136,    171,    137,    172,    187,    188, 
+			   202,    189,    234,    237,    242,    243,    242,    244,    245,    246, 
+			   243,    249,    250,    193,    194,    195,    196,    197,    198,    199, 
+			   200,    201,    252,    244,    255,    245,    262,    263,    264,    246, 
+			   267,    268,    270,    274,    278,    276,    280,    115,    282,    291, 
+			   292,    297,    293,    294,    295,    296,    304,    117,    275,    300, 
+			   277,    305,    308,    186,    316,    317,    309,    303,    310,    318, 
+			   319,    273,    320,    321,    322,    323,    327,    325,    326,    336, 
+			   341,    172,    171,    187,    188,    202,    189,    342,    343,    344, 
+			   348,     71,    345,    271,    179,    346,    171,    172,    193,    194, 
+			   195,    196,    197,    198,    199,    200,    201,    340,    347,    349, 
+			    75,    351,     73,     89,     92,     77,    108,    114,     88,    112, 
+			   130,    127,    132,     90,    147,    138,     94,    145,    155,     97, 
+			   163,    170,    176,    336,    110,    185,    116,    207,    229,    118, 
+			     0,    254,    225,      0,    226,    119,    157,      0,    288,    313, 
+			   122,    128,    123,      0,    126,      0,      0,      0,      0,      0, 
+			     0,      0,     93,      0,      0,    146,      0,      0,      0,      0, 
+			     0,      0,     91,     96,      0,     96,      0,      0,    212,      0, 
+			   148,      0,      0,    121,    149,    151,    150,    121,    125,    125, 
+			   153,    158,    238,    241,    247,      0,    248,    240,      0,      0, 
+			   173,      0,    257,    178,    177,    152,      0,      0,    157,    154, 
+			   184,      0,      0,    190,    256,      0,      0,    192,      0,    203, 
+			     0,    259,    205,    258,      0,      0,      0,      0,    208,      0, 
+			     0,     96,    121,    125,    261,      0,    157,    265,      0,      0, 
+			    96,      0,      0,      0,      0,      0,      0,      0,    266,      0, 
+			     0,    121,    269,      0,    285,      0,      0,      0,    125,    272, 
+			   279,    281,    284,    289,    350,    157,      0,    306,    260,      0, 
+			   328,      0,    311,    312,      0,    290,    121,      0,    125,      0, 
+			   298,      0,    157,    299,      0,      0,    307,    331,    287,     96, 
+			   329,    334,    332,    157,    333,      0,      0,      0,      0,      0, 
+			   330,    335,    339, 
 		};
 
 		internal readonly static int[] g_shiftDelta =
 		{
 			     1,      2,      2,      3,      3,      2,      2,      2,      2,      2, 
-			     2,      2,      4,      5,      6,      8,      7,     12,     13,      2, 
+			     2,      2,      4,      6,      5,      7,      8,      9,     12,      2, 
 			     2,      2,      2,      2,     76,     76,     75,     75,     80,     81, 
-			    79,     82,     83,      2,      2,      2,      2,      9,      9,     15, 
-			    15,     87,     90,     91,     10,     16,     16,     16,    124,    105, 
-			   137,    137,     11,      2,      3,      2,      2,      2,      2,     76, 
-			    75,      2,      9,     10,     87,     16,     11,     17,     93,     14, 
-			   106,      2,      0,      0,     19,      3,      0,      0,      0,      2, 
-			     0,      0,      0,      0,      0,      0,    108,      2,      2,      0, 
-			     0,    107,      0,    104,      2,      0,      4,      0,    141,    142, 
-			     0,      0,      0,      0,      0,     12,      0,     13,      0,     21, 
-			     0,     22,      0,     17,      0,     98,      0,      2,      0,     12, 
-			     0,      2,      0,     13,      0,      0,    113,     75,     76,      0, 
-			     0,      0,    119,    120,    123,      0,     75,      0,      0,      0, 
+			    79,     82,     83,      2,      2,      2,      2,     10,     10,     14, 
+			    14,     87,     90,     91,     11,     15,     15,     15,     18,    106, 
+			   130,    130,     17,      2,      3,      2,      2,      2,      2,     76, 
+			    75,      2,     10,     11,     87,     15,     17,     19,     94,     13, 
+			   108,      2,      0,      0,     34,      3,      0,      0,      0,      2, 
+			     0,      0,      0,      0,      0,      0,    105,      2,      2,      0, 
+			     0,    107,      0,    110,      2,      0,      4,      0,    116,    142, 
+			   152,      0,      0,      0,      0,      0,      0,      9,      0,     12, 
+			     0,     25,      0,     26,      0,     19,      0,    117,      0,      2, 
+			     0,      9,      0,      2,      0,     12,      0,      0,    121,     75, 
+			    76,      0,      0,      0,    131,    132,    133,      0,     75,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			   128,      0,    129,      2,      0,    135,      0,    138,      0,     15, 
-			     0,      0,      0,    139,     26,      0,     16,      0,      0,    152, 
-			   155,      0,    169,    171,      0,      0,      0,    144,    124,      0, 
-			    16,      0,     16,      0,      9,      0,      0,      0,    137,      0, 
-			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			    93,      0,     11,      0,      9,      0,      0,      0,      3,      0, 
-			     2,      0,      2,      0,      2,      0,      2,      0,     76,      0, 
-			    75,      0,      2,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,      3,      0,    148,      0,      0, 
-			   147,    149,    150,    151,    154,      0,      0,      2,      0,      2, 
-			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,    173,     30,     26,      0,     15,    175, 
-			     0,    145,      0,    160,      0,     91,      0,     90,      0,      0, 
-			   201,      0,     23,      0,     20,      0,     25,     35,      0,    178, 
-			   182,    183,    185,    186,    190,    191,     15,      2,      0,      0, 
-			     0,      0,      0,      0,      0,      0,      0,      0,     93,      0, 
-			     0,      2,      2,     76,      2,      2,      0,      0,    195,    193, 
-			   194,    197,    200,    206,    207,    208,      0,      0,      0,      0, 
-			     0,      0,      0,      0, 
+			     0,      0,    122,      0,    125,      2,      0,    135,      0,    136, 
+			     0,     14,      0,      0,      0,    137,     20,      0,     15,      0, 
+			     0,    153,    155,      0,    165,    167,      0,      0,      0,    143, 
+			    18,      0,     15,      0,     15,      0,     10,      0,      0,      0, 
+			   130,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
+			     0,      0,     94,      0,     17,      0,     10,      0,      0,      0, 
+			     3,      0,      2,      0,      2,      0,      2,      0,      2,      0, 
+			    76,      0,     75,      0,      2,      0,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      0,      0,      3,      0,    146, 
+			     0,      0,    145,    147,    148,    149,    150,      0,      0,    161, 
+			     2,      0,      2,      0,    151,      0,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      0,      0,    176,    170,     20, 
+			     0,     14,    181,      0,    144,      0,    163,      0,     91,      0, 
+			    90,      0,      0,    205,      0,     24,      0,     30,      0,    177, 
+			   178,      0,    185,    186,    188,    189,    190,    195,    196,    197, 
+			   171,      0,      0,     14,      2,      0,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      0,     94,      0,      0,      2,      2, 
+			    76,      2,      2,    174,      0,    151,      0,      0,    215,    199, 
+			   206,    203,    204,    207,    210,    223,    200,    228,      0,      0, 
+			     0,      0,      0,      0,      0,      0,      0,      0,    208,      0, 
+			     0,      0, 
 		};
 
 		internal readonly static int[] g_gotoDelta =
 		{
-			    24,     85,     94,     86,    109,     27,    110,    111,    112,    114, 
-			   115,    103,     28,    102,    116,    117,    101,    118,    121,    100, 
-			   122,    125,     99,    126,    127,     97,    131,    132,     96,    133, 
-			   130,     95,    134,    136,    140,     92,    146,     29,    143,     31, 
-			    88,     89,    153,    156,    157,     32,    158,    159,    161,     84, 
-			   162,     78,    163,    164,     33,    165,    166,    167,    168,     34, 
-			    36,    170,     72,     73,     37,    172,     38,     39,     40,      0, 
-			     0,    174,      0,      0,      0,    176,      0,      0,      0,    177, 
-			     0,      0,      0,      0,      0,      0,      0,    174,    177,      0, 
-			     0,      0,      0,      0,    179,      0,    180,      0,     42,     43, 
-			     0,      0,      0,      0,      0,     42,      0,     43,      0,      0, 
-			     0,      0,      0,     70,      0,      0,      0,    181,      0,    188, 
-			     0,    189,      0,    184,      0,      0,      0,    187,    199,      0, 
-			     0,      0,      0,      0,      0,      0,    198,      0,      0,      0, 
+			    21,     98,    118,    115,    119,     22,    120,    114,    123,    113, 
+			   124,    126,     23,    111,    128,    112,    109,    127,    129,    134, 
+			   138,    139,    140,    102,    100,    101,    103,    104,    141,     99, 
+			   154,    157,    158,    156,    160,     97,    159,     27,     96,     28, 
+			    95,    162,     93,    164,    166,     29,    168,     92,    169,    172, 
+			   173,    175,     89,    179,     31,    180,    182,    183,    184,     32, 
+			    33,    187,     84,     85,     35,     77,     36,     37,     38,      0, 
+			     0,    198,      0,      0,      0,    201,      0,      0,      0,    194, 
+			     0,      0,      0,      0,      0,      0,      0,    198,    194,      0, 
+			     0,      0,      0,      0,    191,      0,    192,      0,      0,     40, 
+			    41,      0,      0,      0,      0,      0,      0,     40,      0,     41, 
+			     0,      0,      0,      0,      0,     78,      0,      0,      0,    202, 
+			     0,    193,      0,    209,      0,    211,      0,      0,      0,    212, 
+			   213,      0,      0,      0,      0,      0,      0,      0,    214,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,    192,      0,      0,      0,      0,      0,    196, 
-			     0,      0,      0,      0,      0,      0,    203,      0,      0,      0, 
-			     0,      0,    202,    209,      0,      0,      0,      0,     44,      0, 
-			   204,      0,    204,      0,    212,      0,      0,      0,     45,      0, 
+			     0,      0,      0,      0,      0,    216,      0,      0,      0,      0, 
+			     0,    217,      0,      0,      0,      0,      0,      0,    218,      0, 
+			     0,      0,      0,      0,    220,    222,      0,      0,      0,      0, 
+			    42,      0,    219,      0,    219,      0,    221,      0,      0,      0, 
+			    43,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
+			     0,      0,    224,      0,     86,      0,    230,      0,      0,      0, 
+			   201,      0,    194,      0,    191,      0,    202,      0,    209,      0, 
+			   213,      0,    214,      0,    216,      0,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      0,      0,    225,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			   205,      0,     74,      0,    213,      0,      0,      0,    176,      0, 
-			   177,      0,    179,      0,    181,      0,    189,      0,    199,      0, 
-			   198,      0,    192,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,    210,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,      0,      0,    214,      0,    216, 
+			   227,      0,    229,      0,     44,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,      0,      0,      0,    215,     77, 
-			     0,      0,      0,      0,      0,    217,      0,    211,      0,      0, 
-			   218,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,      0,    219,    223,      0,      0, 
-			     0,      0,      0,      0,      0,      0,      0,      0,    220,      0, 
-			     0,    222,    224,    226,    225,    228,      0,      0,      0,      0, 
+			     0,    231,    226,      0,      0,      0,      0,      0,    232,      0, 
+			   234,      0,      0,     88,      0,      0,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      0,      0,     45,      0,      0, 
+			     0,      0,      0,    235,    233,      0,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      0,    236,      0,      0,    238,    240, 
+			   239,    242,    244,     46,      0,    237,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      0,      0,    246,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0, 
+			     0,      0, 
 		};
 
 		internal readonly static int[] g_productionLengths = 
@@ -1590,58 +1653,60 @@ namespace Anglr.Parser
 			     2,      2,      2,      2,      2,      2,      2,      2,      2,      2, 
 			     2,      2,      2,      2,      2,      2,      2,      2,      2,      0, 
 			     4,      0,      3,      0,      0,      1,      1,      1,      1,      1, 
-			     6,      6,      0,      2,      1,      1,      1,      1,      2,      2, 
-			     4,      4,      2,      2,      0,      2,      0,      2,      6,      0, 
-			     2,      0,      1,      1,      1,      1,      1,      1,      2,      2, 
-			     2,      1,      6,      6,      0,      5,      5,      2,      3,      0, 
-			     0,      3,      1,      2,      2,      2,      1,      1,      3,      3, 
-			     2,      3,      2,      3,      2,      3,      0,      0,      0,      2, 
-			     1,      3,      2,      1,      1,      1,      2,      1,      1,      1, 
-			     1,      1,      1,      1,      1,      1,      5,      3,      0,      1, 
-			     0,      1,      0,      1,      0,      1,      0,      1,      0,      1, 
-			     0,      1,      0,      1,      0,      1,      0,      1,      0,      1, 
-			     0,      1,      0,      1,      0,      1,      0,      1,      0,      1, 
-			     1,      2,      0,      0,      1,      2,      0,      1,      1,      2, 
-			     0,      0,      0,      0,      0,      0,      0,      0,      1,      2, 
-			     0,      0,      0,      0,      0,      0,      0,      0,      1,      2, 
-			     0,      0,      1,      2,      0,      0,      0,      0,      0,      0, 
-			     1,      2,      0,      0,      1,      2,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      1,      2,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      1,      3,      0,      0,      0,      0, 
-			     0,      0,      1,      3,      1,      2,      0,      0,      0,      0, 
-			     0,      0,      2, 
+			     6,      6,      0,      2,      1,      1,      1,      1,      1,      2, 
+			     2,      5,      4,      3,      2,      0,      2,      0,      2,      2, 
+			     4,      3,      3,      6,      0,      2,      0,      1,      1,      1, 
+			     1,      1,      1,      2,      2,      2,      1,      6,      6,      0, 
+			     5,      5,      2,      3,      0,      0,      3,      1,      2,      2, 
+			     2,      1,      1,      3,      3,      2,      3,      2,      3,      2, 
+			     3,      0,      0,      0,      2,      1,      3,      2,      1,      1, 
+			     1,      2,      1,      1,      1,      1,      1,      1,      1,      1, 
+			     1,      5,      3,      0,      1,      0,      1,      0,      1,      0, 
+			     1,      0,      1,      0,      1,      0,      1,      0,      1,      0, 
+			     1,      0,      1,      0,      1,      0,      1,      0,      1,      0, 
+			     1,      0,      1,      0,      1,      1,      2,      0,      0,      1, 
+			     2,      0,      1,      1,      2,      0,      0,      0,      0,      0, 
+			     0,      0,      0,      1,      2,      0,      0,      0,      0,      0, 
+			     1,      0,      0,      0,      0,      0,      0,      1,      2,      0, 
+			     0,      1,      2,      0,      0,      1,      2,      0,      0,      0, 
+			     0,      1,      2,      0,      0,      1,      2,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      1,      2,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      1,      3,      0,      0,      0, 
+			     0,      0,      0,      1,      3,      1,      2,      0,      0,      0, 
+			     0,      0,      0,      2, 
 		};
 
 		internal readonly static int[] g_productionRules = 
 		{
-			     0,    370,    370,    370,    370,    370,    370,    370,    370,    370, 
-			   370,    370,    370,    370,    370,    370,    370,    370,    370,    370, 
-			   370,    370,    370,    370,    370,    370,    370,    370,    370,    370, 
-			   370,    370,    370,    370,    370,    370,    370,    370,    370,    370, 
-			   370,    370,    370,    370,    370,    370,    370,    370,    370,    370, 
-			   370,    370,    370,    370,    370,    370,    370,    370,    370,    370, 
-			   370,    370,    370,    370,    370,    370,    370,    370,    370,      0, 
-			   372,      0,    374,      0,      0,    377,    377,    377,    377,    377, 
-			   378,    379,      0,    381,    382,    382,    382,    382,    383,    384, 
-			   385,    386,    387,    388,      0,    390,      0,    392,    393,      0, 
-			   395,      0,    397,    397,    397,    397,    397,    398,    399,    400, 
-			   401,    402,    403,    404,      0,    406,    406,    407,    408,      0, 
-			     0,    410,    410,    411,    412,    412,    412,    412,    412,    412, 
-			   413,    413,    414,    414,    414,    414,      0,      0,      0,    417, 
-			   418,    418,    418,    419,    419,    419,    420,    421,    421,    421, 
-			   421,    421,    421,    421,    421,    421,    421,    422,    423,    423, 
-			   424,    424,    425,    425,    426,    426,    427,    427,    428,    428, 
-			   429,    429,    430,    430,    431,    431,    432,    432,    433,    433, 
-			   434,    434,    435,    435,    436,    436,    437,    437,    438,    438, 
-			   371,    371,      0,      0,    373,    373,    375,    375,    376,    376, 
-			     0,      0,      0,      0,      0,      0,      0,      0,    380,    380, 
-			     0,      0,      0,      0,      0,      0,      0,      0,    389,    389, 
-			     0,      0,    391,    391,      0,      0,      0,      0,      0,      0, 
-			   394,    394,      0,      0,    396,    396,      0,      0,      0,      0, 
-			     0,      0,      0,      0,    405,    405,      0,      0,      0,      0, 
-			     0,      0,      0,      0,    409,    409,      0,      0,      0,      0, 
-			     0,      0,    415,    415,    416,    416,      0,      0,      0,      0, 
-			     0,      0,      0, 
+			     0,    372,    372,    372,    372,    372,    372,    372,    372,    372, 
+			   372,    372,    372,    372,    372,    372,    372,    372,    372,    372, 
+			   372,    372,    372,    372,    372,    372,    372,    372,    372,    372, 
+			   372,    372,    372,    372,    372,    372,    372,    372,    372,    372, 
+			   372,    372,    372,    372,    372,    372,    372,    372,    372,    372, 
+			   372,    372,    372,    372,    372,    372,    372,    372,    372,    372, 
+			   372,    372,    372,    372,    372,    372,    372,    372,    372,      0, 
+			   374,      0,    376,      0,      0,    379,    379,    379,    379,    379, 
+			   380,    381,      0,    383,    384,    384,    384,    384,    384,    385, 
+			   386,    387,    388,    389,    390,      0,    392,      0,    394,    395, 
+			   396,    397,    398,    399,      0,    401,      0,    403,    403,    403, 
+			   403,    403,    404,    405,    406,    407,    408,    409,    410,      0, 
+			   412,    412,    413,    414,      0,      0,    416,    416,    417,    418, 
+			   418,    418,    418,    418,    418,    419,    419,    420,    420,    420, 
+			   420,      0,      0,      0,    423,    424,    424,    424,    425,    425, 
+			   425,    426,    427,    427,    427,    427,    427,    427,    427,    427, 
+			   427,    427,    428,    429,    429,    430,    430,    431,    431,    432, 
+			   432,    433,    433,    434,    434,    435,    435,    436,    436,    437, 
+			   437,    438,    438,    439,    439,    440,    440,    441,    441,    442, 
+			   442,    443,    443,    444,    444,    373,    373,      0,      0,    375, 
+			   375,    377,    377,    378,    378,      0,      0,      0,      0,      0, 
+			     0,      0,      0,    382,    382,      0,      0,      0,      0,    445, 
+			   445,      0,      0,      0,      0,      0,      0,    391,    391,      0, 
+			     0,    393,    393,      0,      0,    446,    446,      0,      0,      0, 
+			     0,    400,    400,      0,      0,    402,    402,      0,      0,      0, 
+			     0,      0,      0,      0,      0,    411,    411,      0,      0,      0, 
+			     0,      0,      0,      0,      0,    415,    415,      0,      0,      0, 
+			     0,      0,      0,    421,    421,    422,    422,      0,      0,      0, 
+			     0,      0,      0,      0, 
 		};
 
 		internal readonly static int[] g_defaultGoto = 
@@ -1683,24 +1748,26 @@ namespace Anglr.Parser
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			    69,     87,     72,    208,     76,     78,     79,     80,     81,     82, 
-			   212,     95,    100,    101,    102,    103,    104,    248,    250,    214, 
-			   118,    216,    122,     83,    218,    129,    220,    137,    138,    139, 
-			   140,    141,    142,     84,     85,    222,    154,    158,    160,    164, 
-			   165,    167,    226,    172,    173,    178,    180,    181,    280,    189, 
-			   283,    202,    229,     86,    207,    209,    211,    213,    215,    217, 
-			   219,    221,    159,    166,    225,    179,    228,    231,    233, 
+			     0,      0,     69,     87,     72,    210,     76,     78,     79,     80, 
+			    81,     82,    214,     95,    101,    103,    104,    105,    106,    251, 
+			   253,    216,    120,    218,    124,    302,    102,    324,    338,     83, 
+			   220,    131,    222,    139,    140,    141,    142,    143,    144,     84, 
+			    85,    224,    156,    160,    162,    166,    167,    169,    228,    174, 
+			   175,    180,    182,    183,    283,    191,    286,    204,    231,     86, 
+			   209,    211,    213,    215,    217,    219,    221,    223,    161,    168, 
+			   227,    181,    230,    233,    235,    301,    337, 
 		};
 
 		internal readonly static int[] g_rcheck =
 		{
-			     0,      0,      1,      1,      0,      0,      1,      0,      1,      0, 
-			     0,      0,      1,      0,      0,      1,      0,      1,      1,      0, 
-			     0,      0,      1,      0,      1,      0,      0,      0,      1,      0, 
-			     0,      1,      0,      0,      1,      0,      0,      0,      0,      0, 
+			     0,      0,      1,      1,      1,      1,      0,      0,      1,      0, 
+			     0,      0,      0,      0,      1,      0,      0,      1,      0,      0, 
+			     1,      1,      1,      0,      0,      0,      1,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      1,      0,      0,      1,      0, 
+			     0,      0,      0,      0,      1,      0,      0,      0,      0,      0, 
+			     1,      0,      1,      0,      0,      0,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      1,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      1,      0,      0,      0,      0,      1,      0, 
-			     0,      0,      0,      0,      0,      0,      0,      1,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
@@ -1721,26 +1788,27 @@ namespace Anglr.Parser
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,      0,      0,    285,    287,    288, 
-			   285,    290,    291,    292,    287,    288,    285,    290,    291,    292, 
-			   286,    285,    261,    289,    287,    288,    285,    290,    291,    292, 
-			   287,    288,    285,    290,    291,    292,    286,    265,    261,    289, 
-			   287,    288,    261,    290,    291,    292,    285,    261,    261,    261, 
-			   265,    265,      0,      0,    265,      0,      0,      0,    286,      0, 
-			     0,    289,    285,      0,      0,      0,    285,      0,      0,      0, 
-			   285,    285,    285,    285,      0,    286,      0,      0,    289, 
+			     0,      0,      0,      0,      0,      0,      0,    285,    285,    285, 
+			   289,    290,      0,    292,    293,    294,    289,    290,    285,    292, 
+			   293,    294,    286,    287,    261,    285,    285,    291,    289,    290, 
+			   261,    292,    293,    294,    289,    290,    265,    292,    293,    294, 
+			   286,    287,    261,    261,    261,    291,    289,    290,    285,    292, 
+			   293,    294,    261,    265,    285,      0,    265,    286,    287,      0, 
+			   265,      0,    291,      0,      0,      0,    285,    285,    285,      0, 
+			     0,      0,      0,      0,    286,    287,    285,      0,      0,    291, 
+			   285, 
 		};
 
 		internal readonly static int[] g_rstate =
 		{
-			     0,      0,    196,    166,      0,      0,    168,      0,    162,      0, 
-			     0,      0,    174,      0,      0,    164,      0,     19,    197,      0, 
-			     0,      0,     21,      0,      6,      0,      0,      0,     35,      0, 
-			     0,     10,      0,      0,    163,      0,      0,      0,      0,      0, 
-			     0,      0,    167,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,    165,      0,      0,      0,      0,    169,      0, 
-			     0,      0,      0,      0,      0,      0,      0,    175,      0,      0, 
+			     0,      0,    201,    171,    173,    179,      0,      0,    167,      0, 
+			     0,      0,      0,      0,     19,      0,      0,    169,      0,      0, 
+			   202,     21,     35,      0,      0,      0,      6,      0,      0,      0, 
+			     0,      0,      0,      0,      0,     10,      0,      0,    168,      0, 
+			     0,      0,      0,      0,    172,      0,      0,      0,      0,      0, 
+			   174,      0,    170,      0,      0,      0,      0,      0,      0,      0, 
+			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
+			     0,      0,    180,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
@@ -1761,53 +1829,55 @@ namespace Anglr.Parser
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
 			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,      0,      0,      0,      0,    158,    158,    158, 
-			   158,    158,    158,    158,    158,    158,    158,    158,    158,    158, 
-			   158,    158,    167,    158,    158,    158,    158,    158,    158,    158, 
-			   158,    158,    158,    158,    158,    158,    158,    165,    169,    158, 
-			   158,    158,    166,    158,    158,    158,    158,    175,    168,    174, 
-			   174,    175,      0,      0,    164,      0,      0,      0,    158,      0, 
-			     0,    158,    158,      0,      0,      0,    158,      0,      0,      0, 
-			   158,    158,    158,    158,      0,    158,      0,      0,    158, 
+			     0,      0,      0,      0,      0,      0,      0,    163,    163,    163, 
+			   163,    163,      0,    163,    163,    163,    163,    163,    163,    163, 
+			   163,    163,    163,    163,    172,    163,    163,    163,    163,    163, 
+			   174,    163,    163,    163,    163,    163,    170,    163,    163,    163, 
+			   163,    163,    171,    173,    179,    163,    163,    163,    163,    163, 
+			   163,    163,    180,    169,    163,      0,    180,    163,    163,      0, 
+			   179,      0,    163,      0,      0,      0,    163,    163,    163,      0, 
+			     0,      0,      0,      0,    163,    163,    163,      0,      0,    163, 
+			   163, 
 		};
 
 		internal readonly static int[] g_reductions =
 		{
-			     0,      0,      0,      0,      0,     -1,    158,    158,    158,    158, 
-			   158,    158,      0,      0,      0,      0,      0,      0,      0,    158, 
-			   158,    158,    158,    158,      0,      0,      0,      0,      0,      0, 
-			     0,      0,      0,    158,    158,    158,    158,    176,      0,    178, 
-			   178,      0,      0,      0,      0,    182,      0,      0,      0,      0, 
-			     0,      0,      0,    158,    160,     -7,    -14,     -2,     -5,    170, 
-			   172,    -11,    176,    178,    180,    182,    184,    186,    188,      0, 
-			     0,      1,    190,      2,      0,      3,    194,      4,      5,    -17, 
-			   198,     75,     76,     77,     78,     79,      0,    159,    -23,      7, 
-			     8,      0,      9,      0,    -30,    208,      0,     11,      0,      0, 
-			    12,     84,     85,     86,     87,      0,     13,      0,     14,      0, 
-			    15,      0,     16,    186,     17,      0,     18,    -16,    218,      0, 
-			    20,    -21,    222,      0,     22,     23,      0,    172,     24,    230, 
-			    25,    107,      0,      0,      0,    111,     26,    234,    102,    103, 
-			   104,    105,    106,     27,     28,     29,     30,     31,     32,     33, 
-			     0,     34,      0,    -27,    244,      0,     36,      0,     37,    178, 
-			   177,     38,    122,      0,     39,    254,    182,    179,     40,      0, 
-			     0,     41,    126,    127,     42,     43,     44,      0,     45,    262, 
-			   183,    264,     46,     47,    176,    143,    144,    145,     48,    140, 
-			    49,    147,    148,    149,    150,    151,    152,    153,    154,    155, 
-			   188,     50,    184,     51,    176,     52,     53,     54,    161,     55, 
-			   -33,     56,    -52,     57,    -41,     58,    -57,     59,    171,     60, 
-			   173,     61,    -66,     62,     63,     64,    181,     65,     66,    185, 
-			   187,     67,    189,     68,    272,    160,    191,      0,    195,    199, 
-			     0,      0,      0,      0,      0,    209,     83,    -61,     88,    -67, 
-			    89,     92,     93,    219,     95,    223,     97,    100,    231,    108, 
-			   109,    110,    235,    245,      0,      0,    117,    123,    178,    180, 
-			   130,      0,    132,      0,    134,      0,    124,      0,    125,    139, 
-			   182,    265,      0,    142,      0,    146,      0,      0,     72,      0, 
-			     0,      0,      0,      0,      0,      0,    178,    -68,    118,    255, 
-			   121,    131,    133,    135,    128,    129,    263,    141,    188,    157, 
-			    70,    158,    -69,    170,    158,    -65,     90,     91,      0,      0, 
-			     0,      0,      0,      0,      0,      0,    115,    116,    156,     80, 
-			    81,     98,    112,    113, 
+			     0,      0,      0,      0,      0,     -1,    163,    163,    163,    163, 
+			   163,    163,      0,      0,      0,      0,      0,      0,      0,    163, 
+			   163,    163,    163,    163,      0,      0,      0,      0,      0,      0, 
+			     0,      0,      0,    163,    163,    163,    163,    181,      0,    183, 
+			   183,      0,      0,      0,      0,    187,      0,      0,      0,      0, 
+			     0,      0,      0,    163,    165,     -7,    -16,     -2,     -3,    175, 
+			   177,     -4,    181,    183,    185,    187,    189,    191,    193,      0, 
+			     0,      1,    195,      2,      0,      3,    199,      4,      5,    -19, 
+			   203,     75,     76,     77,     78,     79,      0,    164,    -25,      7, 
+			     8,      0,      9,      0,    -34,    213,      0,     11,      0,      0, 
+			     0,     12,     84,     85,     86,     87,     88,      0,     13,      0, 
+			    14,      0,     15,      0,     16,    191,     17,      0,     18,    -13, 
+			   227,      0,     20,    -20,    231,      0,     22,     23,      0,    177, 
+			    24,    241,     25,    112,      0,      0,      0,    116,     26,    245, 
+			   107,    108,    109,    110,    111,     27,     28,     29,     30,     31, 
+			    32,     33,      0,     34,      0,    -21,    255,      0,     36,      0, 
+			    37,    183,    182,     38,    127,      0,     39,    265,    187,    184, 
+			    40,      0,      0,     41,    131,    132,     42,     43,     44,      0, 
+			    45,    273,    188,    275,     46,     47,    181,    148,    149,    150, 
+			    48,    145,     49,    152,    153,    154,    155,    156,    157,    158, 
+			   159,    160,    193,     50,    189,     51,    181,     52,     53,     54, 
+			   166,     55,    -37,     56,    -51,     57,    -43,     58,    -49,     59, 
+			   176,     60,    178,     61,    -71,     62,     63,     64,    186,     65, 
+			    66,    190,    192,     67,    194,     68,    283,    165,    196,      0, 
+			   200,    204,      0,      0,      0,      0,      0,    214,     83,      0, 
+			   -61,     89,    -62,     90,    219,     94,    228,     96,    232,     98, 
+			   105,    242,    113,    114,    115,    246,    256,      0,      0,    122, 
+			   128,    183,    185,    135,      0,    137,      0,    139,      0,    129, 
+			     0,    130,    144,    187,    276,      0,    147,      0,    151,      0, 
+			     0,     72,      0,      0,      0,      0,      0,      0,      0,      0, 
+			     0,     93,    220,    183,    -63,    123,    266,    126,    136,    138, 
+			   140,    133,    134,    274,    146,    193,    162,     70,    163,    -68, 
+			   175,    163,    -75,      0,    100,    219,     92,     99,      0,      0, 
+			     0,      0,      0,      0,      0,      0,      0,      0,    235,     91, 
+			   120,    121,    161,     80,     81,    103,    117,    118,      0,    101, 
+			   236,    102, 
 		};
 
 	}
@@ -1817,75 +1887,81 @@ namespace Anglr.Parser
 	public enum ProductionID
 	{
 		InvalidProductionID = 0,
-		__anglr_file_fragment__ID = 370,
-		__attribute_list__ID = 371,
-		__attribute__ID = 372,
-		__name_value_list__ID = 373,
-		__name_value_pair__ID = 374,
-		__anglr_file__ID = 375,
-		__anglr_file_part_list__ID = 376,
-		__anglr_file_part__ID = 377,
-		__general_part__ID = 378,
-		__declaration_part__ID = 379,
-		__anglr_definition_list__ID = 380,
-		__anglr_definition_with_attribute__ID = 381,
-		__anglr_definition__ID = 382,
-		__single_terminal_definition__ID = 383,
-		__single_regex_definition__ID = 384,
-		__block_of_terminal_definitions__ID = 385,
-		__block_of_regex_definitions__ID = 386,
-		__terminal_definition__ID = 387,
-		__regex_definition__ID = 388,
-		__block_terminal_definitions__ID = 389,
-		__block_terminal_definition__ID = 390,
-		__block_regex_definitions__ID = 391,
-		__block_regex_definition__ID = 392,
-		__scanner_part__ID = 393,
-		__regular_expression_list__ID = 394,
-		__regular_expression_usage__ID = 395,
-		__actions__ID = 396,
-		__action__ID = 397,
-		__skip_action__ID = 398,
-		__terminal_action__ID = 399,
-		__event_action__ID = 400,
-		__push_action__ID = 401,
-		__pop_action__ID = 402,
-		__lexer_part__ID = 403,
-		__parser_part__ID = 404,
-		__anglr_syntax_rule_list__ID = 405,
-		__anglr_syntax_rule__ID = 406,
-		__anglr_nested_rule__ID = 407,
-		__anglr_syntax_production_list_name__ID = 408,
-		__anglr_syntax_production_list__ID = 409,
-		__anglr_syntax_production__ID = 410,
-		__production_name__ID = 411,
-		__priority_assoc_specification__ID = 412,
-		__priority_specification__ID = 413,
-		__associativity_specification__ID = 414,
-		__name_list__ID = 415,
-		__marker_list__ID = 416,
-		__marker__ID = 417,
-		__g_name__ID = 418,
-		__name__ID = 419,
-		__cardinality_delimiter__ID = 420,
-		__cardinality__ID = 421,
-		__delimiter__ID = 422,
-		__attribute_list_optional__ID = 423,
-		__name_value_list_optional__ID = 424,
-		__anglr_file_part_list_optional__ID = 425,
-		__anglr_definition_list_optional__ID = 426,
-		__block_terminal_definitions_optional__ID = 427,
-		__block_regex_definitions_optional__ID = 428,
-		__regular_expression_list_optional__ID = 429,
-		__actions_optional__ID = 430,
-		__anglr_syntax_rule_list_optional__ID = 431,
-		__anglr_syntax_production_list_name_optional__ID = 432,
-		__production_name_optional__ID = 433,
-		__priority_assoc_specification_optional__ID = 434,
-		__marker_list_optional__ID = 435,
-		__delimiter_optional__ID = 436,
-		__cstring_optional__ID = 437,
-		__number_optional__ID = 438,
+		__anglr_file_fragment__ID = 372,
+		__attribute_list__ID = 373,
+		__attribute__ID = 374,
+		__name_value_list__ID = 375,
+		__name_value_pair__ID = 376,
+		__anglr_file__ID = 377,
+		__anglr_file_part_list__ID = 378,
+		__anglr_file_part__ID = 379,
+		__general_part__ID = 380,
+		__declaration_part__ID = 381,
+		__anglr_definition_list__ID = 382,
+		__anglr_definition_with_attribute__ID = 383,
+		__anglr_definition__ID = 384,
+		__single_terminal_definition__ID = 385,
+		__single_regex_definition__ID = 386,
+		__block_of_terminal_definitions__ID = 387,
+		__block_of_regex_definitions__ID = 388,
+		__terminal_definition__ID = 389,
+		__regex_definition__ID = 390,
+		__block_terminal_definitions__ID = 391,
+		__block_terminal_definition__ID = 392,
+		__block_regex_definitions__ID = 393,
+		__block_regex_definition__ID = 394,
+		__classifier_reference__ID = 395,
+		__classifier_definition__ID = 396,
+		__classifier_named_values__ID = 397,
+		__classifier_named_value__ID = 398,
+		__scanner_part__ID = 399,
+		__regular_expression_list__ID = 400,
+		__regular_expression_usage__ID = 401,
+		__actions__ID = 402,
+		__action__ID = 403,
+		__skip_action__ID = 404,
+		__terminal_action__ID = 405,
+		__event_action__ID = 406,
+		__push_action__ID = 407,
+		__pop_action__ID = 408,
+		__lexer_part__ID = 409,
+		__parser_part__ID = 410,
+		__anglr_syntax_rule_list__ID = 411,
+		__anglr_syntax_rule__ID = 412,
+		__anglr_nested_rule__ID = 413,
+		__anglr_syntax_production_list_name__ID = 414,
+		__anglr_syntax_production_list__ID = 415,
+		__anglr_syntax_production__ID = 416,
+		__production_name__ID = 417,
+		__priority_assoc_specification__ID = 418,
+		__priority_specification__ID = 419,
+		__associativity_specification__ID = 420,
+		__name_list__ID = 421,
+		__marker_list__ID = 422,
+		__marker__ID = 423,
+		__g_name__ID = 424,
+		__name__ID = 425,
+		__cardinality_delimiter__ID = 426,
+		__cardinality__ID = 427,
+		__delimiter__ID = 428,
+		__attribute_list_optional__ID = 429,
+		__name_value_list_optional__ID = 430,
+		__anglr_file_part_list_optional__ID = 431,
+		__anglr_definition_list_optional__ID = 432,
+		__block_terminal_definitions_optional__ID = 433,
+		__block_regex_definitions_optional__ID = 434,
+		__regular_expression_list_optional__ID = 435,
+		__actions_optional__ID = 436,
+		__anglr_syntax_rule_list_optional__ID = 437,
+		__anglr_syntax_production_list_name_optional__ID = 438,
+		__production_name_optional__ID = 439,
+		__priority_assoc_specification_optional__ID = 440,
+		__marker_list_optional__ID = 441,
+		__delimiter_optional__ID = 442,
+		__cstring_optional__ID = 443,
+		__number_optional__ID = 444,
+		__classifier_reference_optional__ID = 445,
+		__classifier_named_value_set__ID = 446,
 		LastProductionID
 	};
 
@@ -1899,7 +1975,7 @@ namespace Anglr.Parser
 			("<name value list>", ProductionID.__name_value_list__ID, 3, 285, "_identifier_"),
 			("<name value pair>", ProductionID.__name_value_pair__ID, 4, 1, "_eof_token"),
 			("<anglr file>", ProductionID.__anglr_file__ID, 5, 1, "_eof_token"),
-			("<anglr file part list>", ProductionID.__anglr_file_part_list__ID, 6, 287, "_general_"),
+			("<anglr file part list>", ProductionID.__anglr_file_part_list__ID, 6, 289, "_general_"),
 			("<anglr file part>", ProductionID.__anglr_file_part__ID, 7, 1, "_eof_token"),
 			("<general part>", ProductionID.__general_part__ID, 8, 1, "_eof_token"),
 			("<declaration part>", ProductionID.__declaration_part__ID, 9, 1, "_eof_token"),
@@ -1910,6 +1986,7 @@ namespace Anglr.Parser
 			("<anglr definition list>", ProductionID.__anglr_definition_list__ID, 10, 266, "_left_square_bracket_"),
 			("<anglr definition with attribute>", ProductionID.__anglr_definition_with_attribute__ID, 11, 1, "_eof_token"),
 			("<anglr definition>", ProductionID.__anglr_definition__ID, 12, 1, "_eof_token"),
+			("<classifier definition>", ProductionID.__classifier_definition__ID, 12, 1, "_eof_token"),
 			("<single terminal definition>", ProductionID.__single_terminal_definition__ID, 13, 1, "_eof_token"),
 			("<single regex definition>", ProductionID.__single_regex_definition__ID, 14, 1, "_eof_token"),
 			("<block of terminal definitions>", ProductionID.__block_of_terminal_definitions__ID, 15, 1, "_eof_token"),
@@ -1920,9 +1997,9 @@ namespace Anglr.Parser
 			("<block terminal definition>", ProductionID.__block_terminal_definition__ID, 20, 1, "_eof_token"),
 			("<block regex definitions>", ProductionID.__block_regex_definitions__ID, 21, 285, "_identifier_"),
 			("<block regex definition>", ProductionID.__block_regex_definition__ID, 22, 1, "_eof_token"),
-			("<regular expression list>", ProductionID.__regular_expression_list__ID, 24, 295, "_regular_expression_"),
+			("<regular expression list>", ProductionID.__regular_expression_list__ID, 24, 297, "_regular_expression_"),
 			("<regular expression usage>", ProductionID.__regular_expression_usage__ID, 25, 1, "_eof_token"),
-			("<actions>", ProductionID.__actions__ID, 26, 297, "_skip_"),
+			("<actions>", ProductionID.__actions__ID, 26, 299, "_skip_"),
 			("<action>", ProductionID.__action__ID, 27, 1, "_eof_token"),
 			("<skip action>", ProductionID.__skip_action__ID, 28, 1, "_eof_token"),
 			("<terminal action>", ProductionID.__terminal_action__ID, 29, 1, "_eof_token"),
@@ -1962,6 +2039,11 @@ namespace Anglr.Parser
 			("<delimiter optional>", ProductionID.__delimiter_optional__ID, 66, 1, "_eof_token"),
 			("<cstring optional>", ProductionID.__cstring_optional__ID, 67, 1, "_eof_token"),
 			("<number optional>", ProductionID.__number_optional__ID, 68, 1, "_eof_token"),
+			("<classifier reference optional>", ProductionID.__classifier_reference_optional__ID, 254, 266, "_left_square_bracket_"),
+			("<classifier reference>", ProductionID.__classifier_reference__ID, 254, 266, "_left_square_bracket_"),
+			("<classifier named values>", ProductionID.__classifier_named_values__ID, 297, 266, "_left_square_bracket_"),
+			("<classifier named value set>", ProductionID.__classifier_named_value_set__ID, 323, 261, "_right_curly_bracket_"),
+			("<classifier named value>", ProductionID.__classifier_named_value__ID, 337, 261, "_right_curly_bracket_"),
 		};
 
 		public static Dictionary<string, (string fragmentName, ProductionID productionId, int initialState, int finalTokenId, string finalTokenName)> _FragmentsInfoDictionaryByName = FragmentsInfo.ToDictionary (x => x.fragmentName, x => (x.fragmentName, x.productionId, x.initialState, x.finalTokenId, x.finalTokenName));
@@ -2009,6 +2091,10 @@ namespace Anglr.Parser
 			_block_terminal_definition__Event += Invoke__block_terminal_definition__Callback;
 			_block_regex_definitions__Event += Invoke__block_regex_definitions__Callback;
 			_block_regex_definition__Event += Invoke__block_regex_definition__Callback;
+			_classifier_reference__Event += Invoke__classifier_reference__Callback;
+			_classifier_definition__Event += Invoke__classifier_definition__Callback;
+			_classifier_named_values__Event += Invoke__classifier_named_values__Callback;
+			_classifier_named_value__Event += Invoke__classifier_named_value__Callback;
 			_scanner_part__Event += Invoke__scanner_part__Callback;
 			_regular_expression_list__Event += Invoke__regular_expression_list__Callback;
 			_regular_expression_usage__Event += Invoke__regular_expression_usage__Callback;
@@ -2055,6 +2141,8 @@ namespace Anglr.Parser
 			_delimiter_optional__Event += Invoke__delimiter_optional__Callback;
 			_cstring_optional__Event += Invoke__cstring_optional__Callback;
 			_number_optional__Event += Invoke__number_optional__Callback;
+			_classifier_reference_optional__Event += Invoke__classifier_reference_optional__Callback;
+			_classifier_named_value_set__Event += Invoke__classifier_named_value_set__Callback;
 		}
 
 		//
@@ -2453,6 +2541,74 @@ namespace Anglr.Parser
 		}
 
 		private bool Invoke__block_regex_definition__Callback (SyntaxTreeCallbackReason reason, _block_regex_definition_.production_kind kind, _block_regex_definition_ p__block_regex_definition_)
+		{
+			bool status = true;
+			switch (reason)
+			{
+			case SyntaxTreeCallbackReason.BuilderCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalMidTermCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+				break;
+			}
+			return status;
+		}
+
+		private bool Invoke__classifier_reference__Callback (SyntaxTreeCallbackReason reason, _classifier_reference_.production_kind kind, _classifier_reference_ p__classifier_reference_)
+		{
+			bool status = true;
+			switch (reason)
+			{
+			case SyntaxTreeCallbackReason.BuilderCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalMidTermCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+				break;
+			}
+			return status;
+		}
+
+		private bool Invoke__classifier_definition__Callback (SyntaxTreeCallbackReason reason, _classifier_definition_.production_kind kind, _classifier_definition_ p__classifier_definition_)
+		{
+			bool status = true;
+			switch (reason)
+			{
+			case SyntaxTreeCallbackReason.BuilderCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalMidTermCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+				break;
+			}
+			return status;
+		}
+
+		private bool Invoke__classifier_named_values__Callback (SyntaxTreeCallbackReason reason, _classifier_named_values_.production_kind kind, _classifier_named_values_ p__classifier_named_values_)
+		{
+			bool status = true;
+			switch (reason)
+			{
+			case SyntaxTreeCallbackReason.BuilderCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalMidTermCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+				break;
+			}
+			return status;
+		}
+
+		private bool Invoke__classifier_named_value__Callback (SyntaxTreeCallbackReason reason, _classifier_named_value_.production_kind kind, _classifier_named_value_ p__classifier_named_value_)
 		{
 			bool status = true;
 			switch (reason)
@@ -3251,6 +3407,40 @@ namespace Anglr.Parser
 			return status;
 		}
 
+		private bool Invoke__classifier_reference_optional__Callback (SyntaxTreeCallbackReason reason, _classifier_reference_optional_.production_kind kind, _classifier_reference_optional_ p__classifier_reference_optional_)
+		{
+			bool status = true;
+			switch (reason)
+			{
+			case SyntaxTreeCallbackReason.BuilderCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalMidTermCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+				break;
+			}
+			return status;
+		}
+
+		private bool Invoke__classifier_named_value_set__Callback (SyntaxTreeCallbackReason reason, _classifier_named_value_set_.production_kind kind, _classifier_named_value_set_ p__classifier_named_value_set_)
+		{
+			bool status = true;
+			switch (reason)
+			{
+			case SyntaxTreeCallbackReason.BuilderCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalMidTermCallbackReason:
+				break;
+			case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+				break;
+			}
+			return status;
+		}
+
 		//
 		// event fire templates
 		//
@@ -3391,6 +3581,30 @@ namespace Anglr.Parser
 		{
 			Traverse (p__block_regex_definition_);
 			TraverseCommon (p__block_regex_definition_);
+		}
+
+		public void InvokeTest (_classifier_reference_ p__classifier_reference_)
+		{
+			Traverse (p__classifier_reference_);
+			TraverseCommon (p__classifier_reference_);
+		}
+
+		public void InvokeTest (_classifier_definition_ p__classifier_definition_)
+		{
+			Traverse (p__classifier_definition_);
+			TraverseCommon (p__classifier_definition_);
+		}
+
+		public void InvokeTest (_classifier_named_values_ p__classifier_named_values_)
+		{
+			Traverse (p__classifier_named_values_);
+			TraverseCommon (p__classifier_named_values_);
+		}
+
+		public void InvokeTest (_classifier_named_value_ p__classifier_named_value_)
+		{
+			Traverse (p__classifier_named_value_);
+			TraverseCommon (p__classifier_named_value_);
 		}
 
 		public void InvokeTest (_scanner_part_ p__scanner_part_)
@@ -3668,20 +3882,32 @@ namespace Anglr.Parser
 			Traverse (p__number_optional_);
 			TraverseCommon (p__number_optional_);
 		}
+
+		public void InvokeTest (_classifier_reference_optional_ p__classifier_reference_optional_)
+		{
+			Traverse (p__classifier_reference_optional_);
+			TraverseCommon (p__classifier_reference_optional_);
+		}
+
+		public void InvokeTest (_classifier_named_value_set_ p__classifier_named_value_set_)
+		{
+			Traverse (p__classifier_named_value_set_);
+			TraverseCommon (p__classifier_named_value_set_);
+		}
 	}
 
 	internal class AnglrParserExample
 	{
 		static void Main (string [] args)
 		{
-			// global flags should be set before AnglrParser object creation
-			AnglrParser.createParseTree = true;
-			AnglrParser.loopDetection = true;
-
 			// parse every source file named in command line
 			foreach (string arg in args)
 			{
-				AnglrParser parser = new AnglrParser ();
+				AnglrParser parser = new AnglrParser ()
+				{
+					Loop = true,
+					ParseTree = true
+				};
 				AnglrLexer lexer = new AnglrLexer (new StreamReader (arg));
 
 				// register method reporting syntax errors

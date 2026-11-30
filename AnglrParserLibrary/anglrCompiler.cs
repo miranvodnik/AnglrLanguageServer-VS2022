@@ -68,8 +68,6 @@ namespace Anglr.Compiler
         private SymbolToken attributeSymbol = null;
 
         private bool buildEvent = false;
-        public static bool createPrecedenceGrammar { get; set; } = false;
-        public static bool createIterators { get; set; } = false;
 
         public AnglrNSCInfo FindNSCInfo ((int lineno, int column) key)
         {

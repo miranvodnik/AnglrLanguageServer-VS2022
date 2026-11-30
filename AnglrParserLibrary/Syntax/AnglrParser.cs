@@ -56,6 +56,18 @@ namespace Anglr.Parser
 		public int InitialState { get; set; } = 0;
 		public int LastToken { get; set; } = 0;
 		public string LastTokenName { get; set; } = "";
+
+		// run in debug mode
+		public bool Debug { get; set; } = false;
+		// create parse tree
+		public bool ParseTree { get; set; } = true;
+		// generate loop detection functionality
+		public bool Loop { get; set; } = true;
+		// generate precedence grammar
+		public bool Precedence { get; set; } = true;
+		// generate iterator visitors for recursive syntax rules
+		public bool Iterators { get; set; } = true;
+
 #if ANGLR_DEBUGGER
 		public AnglrDebuggerServerBridge AnglrDebugBridgeObj { get; private set; }
 #endif
@@ -1135,38 +1147,30 @@ namespace Anglr.Parser
 				AnglrLogger?.DebugRawLine ("SyntaxTreeToken.g_counter = " + SyntaxTreeToken.g_counter);
 		}
 
-		bool ParserInterface.checkLoopDetection () => loopDetection;
-		bool ParserInterface.checkDebug () => debug;
-		bool ParserInterface.checkCreateParseTree () => createParseTree;
-		ParserToken ParserInterface.getToken () => token;
-		int ParserInterface.magicNumber () => g_magicNumber;
-		int ParserInterface.minTerminalCode () => g_minTerminalCode;
-		int [] ParserInterface.terminalCodes () => g_terminalCodes;
-		string [] ParserInterface.terminalNames () => g_terminalNames;
-		int ParserInterface.minNonTerminalCode () => g_minNonTerminalCode;
-		int [] ParserInterface.nonTerminalCodes () => g_nonTerminalCodes;
-		string [] ParserInterface.nonTerminalNames () => g_nonTerminalNames;
-		int [] ParserInterface.glrcheck () => g_glrcheck;
-		int [] ParserInterface.glrstate () => g_glrstate;
-		int [] ParserInterface.glrcells () => g_glrcells;
-		int [] ParserInterface.check () => g_check;
-		int [] ParserInterface.state () => g_state;
-		int [] ParserInterface.shiftDelta () => g_shiftDelta;
-		int [] ParserInterface.gotoDelta () => g_gotoDelta;
-		int [] ParserInterface.productionLengths () => g_productionLengths;
-		int [] ParserInterface.productionRules () => g_productionRules;
-		int [] ParserInterface.defaultGoto () => g_defaultGoto;
-		int [] ParserInterface.rcheck () => g_rcheck;
-		int [] ParserInterface.rstate () => g_rstate;
-		int [] ParserInterface.reductions () => g_reductions;
-
-		public static bool debug { get; set; } = false;
-		public static bool createParseTree { get; set; } = false;
-		public static bool loopDetection { get; set; } = false;
-
-		private static bool g_debug = false;
-		private static bool g_createParseTree = false;
-		private static bool g_loopDetection = false;
+		public bool checkLoopDetection () => Loop;
+		public bool checkDebug () => Debug;
+		public bool checkCreateParseTree () => ParseTree;
+		public ParserToken getToken () => token;
+		public int magicNumber () => g_magicNumber;
+		public int minTerminalCode () => g_minTerminalCode;
+		public int [] terminalCodes () => g_terminalCodes;
+		public string [] terminalNames () => g_terminalNames;
+		public int minNonTerminalCode () => g_minNonTerminalCode;
+		public int [] nonTerminalCodes () => g_nonTerminalCodes;
+		public string [] nonTerminalNames () => g_nonTerminalNames;
+		public int [] glrcheck () => g_glrcheck;
+		public int [] glrstate () => g_glrstate;
+		public int [] glrcells () => g_glrcells;
+		public int [] check () => g_check;
+		public int [] state () => g_state;
+		public int [] shiftDelta () => g_shiftDelta;
+		public int [] gotoDelta () => g_gotoDelta;
+		public int [] productionLengths () => g_productionLengths;
+		public int [] productionRules () => g_productionRules;
+		public int [] defaultGoto () => g_defaultGoto;
+		public int [] rcheck () => g_rcheck;
+		public int [] rstate () => g_rstate;
+		public int [] reductions () => g_reductions;
 
 		public ParserToken token { get; private set; }
 		public stackset stackSet { get; private set; }
@@ -3896,14 +3900,14 @@ namespace Anglr.Parser
 	{
 		static void Main (string [] args)
 		{
-			// global flags should be set before AnglrParser object creation
-			AnglrParser.createParseTree = true;
-			AnglrParser.loopDetection = true;
-
 			// parse every source file named in command line
 			foreach (string arg in args)
 			{
-				AnglrParser parser = new AnglrParser ();
+				AnglrParser parser = new AnglrParser ()
+				{
+					Loop = true,
+					ParseTree = true
+				};
 				AnglrLexer lexer = new AnglrLexer (new StreamReader (arg));
 
 				// register method reporting syntax errors

@@ -17,31 +17,70 @@ using System.Text;
 using System.Threading.Tasks;
 using System.ComponentModel.Design;
 using System.Collections;
+using System.Runtime.Serialization;
 
 namespace AnglrLibrary
 {
+    [DataContract]
+    public class PdaRhsProduction
+    {
+        [DataMember (Name = "symbol")] public PdaSymbolToken SymbolToken { get; set; }
+        [DataMember (Name = "prodNr")] public int productionNumber { get; set; }
+        [DataMember (Name = "nodes")] public List<PdaSymbolToken> Nodes { get; set; }
+        [DataMember (Name = "dot")] public int DotPosition { get; set; }
+        public override string ToString ()
+        {
+            StringBuilder sb = new StringBuilder ();
+            sb.Append ($"{SymbolToken.Name}:");
+            bool reduction = true;
+            int rhsPosition = 0;
+            foreach (var node in Nodes)
+            {
+                if (rhsPosition++ == DotPosition)
+                {
+                    sb.Append ($" .");
+                    reduction = false;
+                }
+                sb.Append ($" {node.Name}");
+            }
+            if (reduction)
+            {
+                sb.Append ($" .");
+                reduction = false;
+            }
+            return sb.ToString ();
+        }
+    }
+
+    [DataContract]
+    public class PdaSymbolToken
+    {
+        [DataMember (Name = "name")] public string Name { get; set; }
+        [DataMember (Name = "correctName")] public string CorrectName { get; set; }
+        [DataMember (Name = "declarator")] public uint Declarator { get; set; }
+        [DataMember (Name = "id")] public int Id { get; set; }
+    }
 
     public class PdaRhsConfiguration : IEnumerable<RhsNode>, IEnumerator<RhsNode>
     {
         public RhsProduction RhsProduction { get; }
-        private rhslist RhsNodes { get; }
-        private int Size { get; }
-        public int Position { get; private set; }
         public int DotPosition { get; }
-        public bool AtEnd => DotPosition >= Size;
-        public RhsNode DotNode => AtEnd ? null : RhsNodes [DotPosition];
 
-        public RhsNode Current => (Position < Size) ? RhsNodes [Position] : null;
+        private rhslist _rhsNodes => RhsProduction.rhsNodes;
+        private int _size => _rhsNodes.Count;
+        private int _position;
+
+        public bool AtEnd => DotPosition >= _size;
+        public RhsNode DotNode => AtEnd ? null : _rhsNodes [DotPosition];
+        public RhsNode Current => (_position < _size) ? _rhsNodes [_position] : null;
 
         object IEnumerator.Current => Current;
 
         public PdaRhsConfiguration (RhsProduction rhsProduction, int dotPosition)
         {
             RhsProduction = rhsProduction;
-            RhsNodes = RhsProduction.rhsNodes;
-            Size = RhsProduction.rhsNodes.Count;
-            DotPosition = Math.Max (0, Math.Min (Size, dotPosition));
-            Position = -1;
+            DotPosition = dotPosition;
+            _position = -1;
         }
 
         public PdaRhsConfiguration Next () => new PdaRhsConfiguration (RhsProduction, DotPosition + 1);
@@ -53,18 +92,35 @@ namespace AnglrLibrary
             return this;
         }
 
-        IEnumerator IEnumerable.GetEnumerator ()
-        {
-            return GetEnumerator ();
-        }
+        IEnumerator IEnumerable.GetEnumerator () => GetEnumerator ();
 
-        public bool MoveNext () => ++Position < Size;
+        public bool MoveNext () => ++_position < _size;
 
-        public void Reset () => Position = -1;
+        public void Reset () => _position = -1;
 
         public void Dispose ()
         {
         }
+        public PdaRhsProduction Convert () =>
+            new PdaRhsProduction ()
+            {
+                SymbolToken = new PdaSymbolToken ()
+                {
+                    Name = RhsProduction.symbolToken.name,
+                    CorrectName = RhsProduction.symbolToken.correctName,
+                    Declarator = RhsProduction.symbolToken.declarator,
+                    Id = RhsProduction.symbolToken.id,
+                },
+                productionNumber = RhsProduction.productionNumber,
+                Nodes = RhsProduction.rhsNodes.Select (x => new PdaSymbolToken ()
+                {
+                    Name = x.symbolToken.name,
+                    CorrectName = x.symbolToken.correctName,
+                    Declarator = x.symbolToken.declarator,
+                    Id = x.symbolToken.id,
+                }).ToList (),
+                DotPosition = this.DotPosition
+            };
     }
 
     public class PdaRhsConfigurationComparer : IComparer<PdaRhsConfiguration>

@@ -32,6 +32,7 @@ namespace AnglrLibrary
         public static readonly string g_MatchScanner = "$(MatchScanner)";
         public static readonly string g_prodIds = "$(prodIds)";
         public static readonly string g_fragments = "$(fragments)";
+        public static readonly string g_flags = "$(flags)";
 
         public static readonly string g_ScannerEvents = "$(ScannerEvents)";
         public static readonly string g_StartRule = "$(StartRule)";
@@ -86,6 +87,9 @@ namespace AnglrLibrary
             "\t\tpublic int InitialState { get; set; } = 0;",
             "\t\tpublic int LastToken { get; set; } = 0;",
             "\t\tpublic string LastTokenName { get; set; } = \"\";",
+            "",
+            "$(flags)",
+            "",
             "#if ANGLR_DEBUGGER",
             "\t\tpublic AnglrDebuggerServerBridge AnglrDebugBridgeObj { get; private set; }",
             "#endif",
@@ -388,9 +392,9 @@ namespace AnglrLibrary
             "\t\t\t\tAnglrLogger?.DebugRawLine (\"SyntaxTreeToken.g_counter = \" + SyntaxTreeToken.g_counter);",
 			"\t\t}",
 			"",
-            "\t\tpublic bool checkLoopDetection () => loopDetection;",
-            "\t\tpublic bool checkDebug () => debug;",
-            "\t\tpublic bool checkCreateParseTree () => createParseTree;",
+            "\t\tpublic bool checkLoopDetection () => Loop;",
+            "\t\tpublic bool checkDebug () => Debug;",
+            "\t\tpublic bool checkCreateParseTree () => ParseTree;",
             "\t\tpublic ParserToken getToken () => token;",
             "\t\tpublic int magicNumber () => g_magicNumber;",
             "\t\tpublic int minTerminalCode () => g_minTerminalCode;",
@@ -413,14 +417,6 @@ namespace AnglrLibrary
             "\t\tpublic int [] rstate () => g_rstate;",
             "\t\tpublic int [] reductions () => g_reductions;",
             "",
-            "\t\tpublic static bool debug { get; set; } = false;",
-            "\t\tpublic static bool createParseTree { get; set; } = false;",
-            "\t\tpublic static bool loopDetection { get; set; } = false;",
-            "",
-			"\t\tprivate static bool g_debug = false;",
-			"\t\tprivate static bool g_createParseTree = false;",
-			"\t\tprivate static bool g_loopDetection = false;",
-			"",
 			"\t\tpublic ParserToken token { get; private set; }",
 			"\t\tpublic stackset stackSet { get; private set; }",
 			"\t\tpublic parselist parseList { get; private set; }",
@@ -470,14 +466,14 @@ namespace AnglrLibrary
             "\t{",
             "\t\tstatic void Main (string [] args)",
             "\t\t{",
-            "\t\t\t// global flags should be set before $(classname) object creation",
-            "\t\t\t$(classname).createParseTree = true;",
-            "\t\t\t$(classname).loopDetection = true;",
-            "",
             "\t\t\t// parse every source file named in command line",
             "\t\t\tforeach (string arg in args)",
             "\t\t\t{",
-            "\t\t\t\t$(classname) parser = new $(classname) ();",
+            "\t\t\t\t$(classname) parser = new $(classname) ()",
+            "\t\t\t\t{",
+            "\t\t\t\t\tLoop = true,",
+            "\t\t\t\t\tParseTree = true",
+            "\t\t\t\t};",
             "\t\t\t\t$(ScannerClassDef) lexer = new $(ScannerClassDef) (new StreamReader (arg));",
             "",
             "\t\t\t\t// register method reporting syntax errors",
@@ -755,6 +751,7 @@ namespace AnglrLibrary
         public static readonly string g_MatchScanner = "$(MatchScanner)";
         public static readonly string g_prodIds = "$(prodIds)";
         public static readonly string g_fragments = "$(fragments)";
+        public static readonly string g_flags = "$(flags)";
 
         public static readonly string [] g_ParserTemplateCsSrc =
         {
@@ -805,6 +802,9 @@ namespace AnglrLibrary
             "\t\tpublic int InitialState { get; set; } = 0;",
             "\t\tpublic int LastToken { get; set; } = 0;",
             "\t\tpublic string LastTokenName { get; set; } = \"\";",
+            "",
+            "$(flags)",
+            "",
             "#if ANGLR_DEBUGGER",
             "\t\tpublic AnglrDebuggerServerBridge AnglrDebugBridgeObj { get; private set; }",
             "#endif",
@@ -1070,9 +1070,9 @@ namespace AnglrLibrary
             "\t\t\t\tAnglrLogger?.DebugRawLine (\"SyntaxTreeToken.g_counter = \" + SyntaxTreeToken.g_counter);",
             "\t\t}",
             "",
-            "\t\tpublic bool checkLoopDetection () => loopDetection;",
-            "\t\tpublic bool checkDebug () => debug;",
-            "\t\tpublic bool checkCreateParseTree () => createParseTree;",
+            "\t\tpublic bool checkLoopDetection () => Loop;",
+            "\t\tpublic bool checkDebug () => Debug;",
+            "\t\tpublic bool checkCreateParseTree () => ParseTree;",
             "\t\tpublic ParserToken getToken () => token;",
             "\t\tpublic int magicNumber () => g_magicNumber;",
             "\t\tpublic int minTerminalCode () => g_minTerminalCode;",
@@ -1094,14 +1094,6 @@ namespace AnglrLibrary
             "\t\tpublic int [] rcheck () => g_rcheck;",
             "\t\tpublic int [] rstate () => g_rstate;",
             "\t\tpublic int [] reductions () => g_reductions;",
-            "",
-            "\t\tpublic static bool debug { get; set; } = false;",
-            "\t\tpublic static bool createParseTree { get; set; } = false;",
-            "\t\tpublic static bool loopDetection { get; set; } = false;",
-            "",
-            "\t\tprivate static bool g_debug = false;",
-            "\t\tprivate static bool g_createParseTree = false;",
-            "\t\tprivate static bool g_loopDetection = false;",
             "",
             "\t\tpublic ParserToken token { get; private set; }",
             "\t\tpublic stackset stackSet { get; private set; }",

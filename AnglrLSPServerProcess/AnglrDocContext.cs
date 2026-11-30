@@ -204,15 +204,23 @@ namespace AnglrLSPServerProcess
 
         private void Parse (string text, object [] info)
         {
-            AnglrParser.debug = false;
-            AnglrParser.createParseTree = true;
-            AnglrParser.loopDetection = true;
-            anglrCompiler.createPrecedenceGrammar = true;
-            anglrCompiler.createIterators = true;
+            bool debug = false;
+            bool createParseTree = true;
+            bool loopDetection = true;
+            bool createPrecedenceGrammar = true;
+            bool createIterators = true;
+
             diagnostics = new List<Diagnostic> ();
             try
             {
-                anglrCompiler = new anglrCompiler (null, Logger);
+                anglrCompiler = new anglrCompiler (null, Logger)
+                {
+                    Debug = debug,
+                    ParseTree = createParseTree,
+                    Loop = loopDetection,
+                    Precedence = createPrecedenceGrammar,
+                    Iterators = createIterators
+                };
                 anglrCompiler.Error_Event += Invoke_Error_Callback;
                 if (anglrCompiler.ParseString (text, AnglrDeclarations.tokens._anglr_file_terminal_, info) != 0)
                 {
@@ -254,15 +262,23 @@ namespace AnglrLSPServerProcess
 
         private void Parse (string [] lines, object [] info = null)
         {
-            AnglrParser.debug = false;
-            AnglrParser.createParseTree = true;
-            AnglrParser.loopDetection = true;
-            anglrCompiler.createPrecedenceGrammar = true;
-            anglrCompiler.createIterators = true;
+            bool debug = false;
+            bool createParseTree = true;
+            bool loopDetection = true;
+            bool createPrecedenceGrammar = true;
+            bool createIterators = true;
+
             diagnostics = new List<Diagnostic> ();
             try
             {
-                anglrCompiler = new anglrCompiler (null, Logger);
+                anglrCompiler = new anglrCompiler (null, Logger)
+                {
+                    Debug = debug,
+                    ParseTree = createParseTree,
+                    Loop = loopDetection,
+                    Precedence = createPrecedenceGrammar,
+                    Iterators = createIterators
+                };
                 anglrCompiler.Error_Event += Invoke_Error_Callback;
                 if (anglrCompiler.ParseStringList (lines, AnglrDeclarations.tokens._anglr_file_terminal_, info) != 0)
                 {
@@ -303,8 +319,6 @@ namespace AnglrLSPServerProcess
 
         private void LogSymTab (AnglrLSPTarget anglrLSPTarget)
         {
-            if (!AnglrParser.debug)
-                return;
         }
 
         public void TextDocumentDidOpen (AnglrLSPTarget anglrLSPTarget, DidOpenTextDocumentParams didOpenTextDocumentParams)
@@ -1025,7 +1039,11 @@ namespace AnglrLSPServerProcess
                     Fragment = ""
                 };
                 AnglrSyntaxTreeNode syntaxTreeNode = anglrSyntaxTreeGenerator.FindNode (anglrGetCompileFragmentRequest.ItemId);
-                anglrCompiler compiler = new anglrCompiler (null, Logger);
+                anglrCompiler compiler = new anglrCompiler (null, Logger)
+                {
+                    Debug = false,
+                    ParseTree = false,
+                };
                 compiler.Error_Event += (lineno, column, token, tokenString) =>
                 {
                     anglrLSPTarget.LogError ($"FRAGMENT SYNTAX ERROR: line = {lineno}, col = {column}, token = {token}, string = {tokenString}");
@@ -1478,7 +1496,8 @@ namespace AnglrLSPServerProcess
         {
             JsonSerializerSettings settings = new JsonSerializerSettings
             {
-                TypeNameHandling = TypeNameHandling.Objects
+                TypeNameHandling = TypeNameHandling.All,
+                ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
             };
             AnglrGetPdaSnapshotResponse response = new AnglrGetPdaSnapshotResponse ()
             {
@@ -1491,8 +1510,15 @@ namespace AnglrLSPServerProcess
                     response.StackInfos [stackCounter++] = new AnglrGetPdaSnapshotStackResponseInfo ();
                 stackResponseInfo.StackNumber = stackInfo.StackNumber;
                 PdaStackConfigSet stackConfigSet = anglrParserStatesGenerator.GetPdaStackSnapshot (stackInfo.StateNumbers);
+                Dictionary<int, List<PdaRhsProduction>> configs =
+                    stackConfigSet.ToDictionary (x => x.Key, x => x.Value.Select (y => y.Convert ()).ToList ());
+                if (false)
+                {
+                    Logger?.InfoLine ($"PDA stack {stackInfo.StackNumber}");
+                    anglrParserStatesGenerator.DisplayPdaStackSnapshot (stackConfigSet);
+                }
                 if (stackConfigSet != null)
-                    stackResponseInfo.JsonData = JsonConvert.SerializeObject (stackConfigSet, settings);
+                    stackResponseInfo.JsonData = JsonConvert.SerializeObject (configs, settings);
                 else
                     stackResponseInfo.JsonData = "";
             }

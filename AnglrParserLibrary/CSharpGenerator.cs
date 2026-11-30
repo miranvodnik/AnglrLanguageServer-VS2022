@@ -65,7 +65,8 @@ namespace AnglrLibrary
         /// <param name="className"></param>
         public CSharpGenerator (_anglr_file_fragment_ p__anglr_file_fragment_, string outputDir, anglrCompiler compiler) : base (p__anglr_file_fragment_, outputDir, compiler)
         {
-            Logger = compiler?.AnglrLogger ?? new VoidAnglrLogger ();
+            Compiler = compiler;
+            Logger = Compiler?.AnglrLogger ?? new VoidAnglrLogger ();
             m_anglrFile = p__anglr_file_fragment_.m__anglr_file_;
             OutputDir = outputDir;
 
@@ -195,7 +196,7 @@ namespace AnglrLibrary
                 InitGenerator ();
                 Logger?.InfoRawLine ("Display symbol table");
                 //m_symtab.print ();
-                if (anglrCompiler.createPrecedenceGrammar)
+                if (parserPart.precedence)
                 {
                     Logger?.InfoRawLine ("Eliminate tautologies");
                     EliminateTautologies ();
@@ -1154,6 +1155,26 @@ namespace AnglrLibrary
             }
         }
 
+        public void GenerateFlags (TextWriter f, ParserPart parserPart)
+        {
+            string debug = parserPart.debug ? "true" : "false";
+            string parseTree = parserPart.parseTree ? "true" : "false";
+            string loop = parserPart.loop ? "true" : "false";
+            string precedence = parserPart.precedence ? "true" : "false";
+            string iterators = parserPart.iterators ? "true" : "false";
+
+            f.WriteLine ($"\t\t// run in debug mode");
+            f.WriteLine ($"\t\tpublic bool Debug {{ get; set; }} = {debug};");
+            f.WriteLine ($"\t\t// create parse tree");
+            f.WriteLine ($"\t\tpublic bool ParseTree {{ get; set; }} = {parseTree};");
+            f.WriteLine ($"\t\t// generate loop detection functionality");
+            f.WriteLine ($"\t\tpublic bool Loop {{ get; set; }} = {loop};");
+            f.WriteLine ($"\t\t// generate precedence grammar");
+            f.WriteLine ($"\t\tpublic bool Precedence {{ get; set; }} = {precedence};");
+            f.WriteLine ($"\t\t// generate iterator visitors for recursive syntax rules");
+            f.WriteLine ($"\t\tpublic bool Iterators {{ get; set; }} = {iterators};");
+        }
+
         private void GenerateMagicNumber (TextWriter f)
         {
             f.WriteLine ();
@@ -1936,6 +1957,8 @@ namespace AnglrLibrary
                         GenerateFragmenmts (f);
                     else if (line == g_ScannerEvents)
                         GenerateScannerEvents (f);
+                    else if (line == g_flags)
+                        GenerateFlags (f, parserParts [part.m__identifier_.text]);
                     else
                     {
                         ParserPart parserPart = parserParts [part.m__identifier_.text];
@@ -2205,6 +2228,7 @@ namespace AnglrLibrary
             return newsize;
         }
 
+        public anglrCompiler Compiler { get; private set; }
         public IAnglrLogger Logger { get; private set; }
         public static bool DisplayProductionsFlag { get; set; } = true;
         public static bool DisplayStartSetsFlag { get; set; } = false;
@@ -2257,7 +2281,8 @@ namespace AnglrLibrary
         /// <param name="className"></param>
         public AnglrParserStatesGenerator (anglrCompiler compiler) : base (compiler)
         {
-            Logger = compiler?.AnglrLogger ?? new VoidAnglrLogger ();
+            Compiler = compiler;
+            Logger = Compiler?.AnglrLogger ?? new VoidAnglrLogger ();
             foreach (SyntaxTreeBase node in compiler.parseList)
             {
                 if (node == null)
@@ -2338,8 +2363,9 @@ namespace AnglrLibrary
 
         private void CSharpGenerator_generateParserEvent (_parser_part_ part)
         {
+            ParserPart parserPart = parserParts [part.m__identifier_.text];
             InitGenerator ();
-            if (anglrCompiler.createPrecedenceGrammar)
+            if (parserPart.precedence)
             {
                 EliminateTautologies ();
                 CheckIterators ();
@@ -4572,13 +4598,13 @@ namespace AnglrLibrary
             {
                 PdaStackConfigSet cfgset = pda.Value;
                 Logger?.InfoLine ($"PDA stack {pda.Key}");
-                DisplayPdaStackSnapshot (pda);
+                DisplayPdaStackSnapshot (pda.Value);
             }
         }
 
-        public void DisplayPdaStackSnapshot (KeyValuePair<int, PdaStackConfigSet> pda)
+        public void DisplayPdaStackSnapshot (PdaStackConfigSet pdaStackConfigSet)
         {
-            foreach (var stateInfo in pda.Value)
+            foreach (var stateInfo in pdaStackConfigSet)
             {
                 Logger?.InfoLine ($"\tstate {stateInfo.Key}");
                 PdaRhsStateConfigSet stateCfgSet = stateInfo.Value;
@@ -4596,7 +4622,6 @@ namespace AnglrLibrary
 
         public void DisplayPdaTransition (PdaRhsConfiguration transition)
         {
-            int rhsPosition = transition.DotPosition;
             Logger?.InfoLine
             (
                 (t) =>
@@ -4605,9 +4630,10 @@ namespace AnglrLibrary
                     RhsProduction production = t.RhsProduction;
                     sb.Append ($"\t\t{production.symbolToken.name}:");
                     bool reduction = true;
+                    int rhsPosition = 0;
                     foreach (var node in transition)
                     {
-                        if (rhsPosition == transition.Position)
+                        if (rhsPosition++ == transition.DotPosition)
                         {
                             sb.Append ($" .");
                             reduction = false;
@@ -4626,6 +4652,7 @@ namespace AnglrLibrary
             );
         }
 
+        public anglrCompiler Compiler { get; }
         public IAnglrLogger Logger { get; private set; }
         public static bool DisplayProductionsFlag { get; set; } = true;
         public static bool DisplayStartSetsFlag { get; set; } = false;

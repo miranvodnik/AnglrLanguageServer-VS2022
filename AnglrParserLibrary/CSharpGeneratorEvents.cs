@@ -83,6 +83,7 @@ namespace AnglrLibrary
         {
             this._anglr_file_fragment_ = p__anglr_file_fragment_;
             this.outputDir = outputDir;
+            Compiler = compiler;
             AnglrLogger = compiler?.AnglrLogger ?? new VoidAnglrLogger ();
             SymbolTable = compiler.symbolTable;
 
@@ -1282,6 +1283,7 @@ namespace AnglrLibrary
         internal int m_minNonTerminalNr { get; private set; } = -1;
         internal int m_maxNonTerminalNr { get; private set; } = -1;
 
+        internal anglrCompiler Compiler { get; private set; }
         internal IAnglrLogger AnglrLogger { get; private set; }
         internal SymbolTable SymbolTable { get; private set; }
         internal _anglr_file_fragment_ _anglr_file_fragment_ { get; private set; }
@@ -1336,6 +1338,7 @@ namespace AnglrLibrary
                     continue;
                 _anglr_file_fragment_ = node as _anglr_file_fragment_;
             }
+            Compiler = compiler;
             AnglrLogger = compiler?.AnglrLogger ?? new VoidAnglrLogger ();
             SymbolTable = compiler.symbolTable;
 
@@ -2519,6 +2522,7 @@ namespace AnglrLibrary
         internal int m_minNonTerminalNr { get; private set; } = -1;
         internal int m_maxNonTerminalNr { get; private set; } = -1;
 
+        internal anglrCompiler Compiler { get; private set; }
         internal IAnglrLogger AnglrLogger { get; private set; }
         internal SymbolTable SymbolTable { get; private set; }
         internal _anglr_file_fragment_ _anglr_file_fragment_ { get; private set; } = null;

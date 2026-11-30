@@ -152,13 +152,14 @@ namespace AnglrMSBuildTasks
                 Logger.InfoLine ($"\tTarget Language = {Code}");
                 try
                 {
-                    AnglrParser.debug = Debug;
-                    AnglrParser.createParseTree = Tree;
-                    AnglrParser.loopDetection = Loop;
-                    anglrCompiler.createIterators = Iterator;
-                    anglrCompiler.createPrecedenceGrammar = Precedence;
-
-                    anglrCompiler parser = new anglrCompiler ();
+                    anglrCompiler parser = new anglrCompiler ()
+                    {
+                        Debug = this.Debug,
+                        ParseTree = this.Tree,
+                        Loop = this.Loop,
+                        Precedence = this.Precedence,
+                        Iterators = this.Iterator
+                    };
                     parser.Error_Event += Invoke_Error_Callback;
                     if ((parser.Parse (currentSourceFile, AnglrDeclarations.tokens._anglr_file_terminal_, new object [] { Path.GetFileNameWithoutExtension (currentSourceFile), "File Name", currentSourceFile }) != 0) || (errorCount > 0))
                     {
