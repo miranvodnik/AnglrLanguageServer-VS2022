@@ -964,7 +964,7 @@ namespace AnglrLangExtension
                 Dictionary<int, AnglrPDAViableSet> viableSets = new Dictionary<int, AnglrPDAViableSet> ();
 
                 AnalyzePdaStateSpans ();
-                AnglrGetPdaSnapshotResponse pdaSnapshotResponse = await InvokePdaSnapshotRequest ();
+                AnglrGetPdaSnapshotResponse pdaSnapshotResponse = await InvokePdaSnapshotRequestAsync ();
 
                 if (pdaSnapshotResponse != null)
                 {
@@ -1113,7 +1113,7 @@ namespace AnglrLangExtension
             }
         }
 
-        private async Task<AnglrGetPdaSnapshotResponse> InvokePdaSnapshotRequest ()
+        private async Task<AnglrGetPdaSnapshotResponse> InvokePdaSnapshotRequestAsync ()
         {
             AnglrGetPdaSnapshotRequest pdaSnapshotRequest = new AnglrGetPdaSnapshotRequest ()
             {
@@ -1121,17 +1121,16 @@ namespace AnglrLangExtension
                 {
                     Uri = null
                 },
-                MagicNr = MagicNumber
+                MagicNr = MagicNumber,
+                StackInfos = GetPDASnapshotResponse.PDAStackSet.Select
+                (
+                    stack => new AnglrGetPdaSnapshotStackRequestInfo ()
+                    {
+                        StackNumber = stack.PDAStackId,
+                        StateNumbers = stack.PDAStackCells.Select (cell => cell.State).ToArray ()
+                    }
+                ).ToArray ()
             };
-            pdaSnapshotRequest.StackInfos = new AnglrGetPdaSnapshotStackRequestInfo [GetPDASnapshotResponse.PDAStackSet.Length];
-            int stackCounter = 0;
-            foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
-            {
-                AnglrGetPdaSnapshotStackRequestInfo pdaSnapshotStackInfo =
-                    pdaSnapshotRequest.StackInfos [stackCounter++] = new AnglrGetPdaSnapshotStackRequestInfo ();
-                pdaSnapshotStackInfo.StackNumber = stack.PDAStackId;
-                pdaSnapshotStackInfo.StateNumbers = stack.PDAStackCells.Select (cell => cell.State).ToArray ();
-            }
 
             return await anglrLangService?.InvokeGetPdaSnapshot (pdaSnapshotRequest);
         }

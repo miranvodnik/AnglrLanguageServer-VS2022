@@ -1499,30 +1499,25 @@ namespace AnglrLSPServerProcess
                 TypeNameHandling = TypeNameHandling.All,
                 ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
             };
-            AnglrGetPdaSnapshotResponse response = new AnglrGetPdaSnapshotResponse ()
+            return new AnglrGetPdaSnapshotResponse ()
             {
-                StackInfos = new AnglrGetPdaSnapshotStackResponseInfo [anglrGetPdaSnapshotRequest.StackInfos.Length]
+                StackInfos = anglrGetPdaSnapshotRequest.StackInfos.Select
+                (
+                    stackInfo => new AnglrGetPdaSnapshotStackResponseInfo ()
+                    {
+                        StackNumber = stackInfo.StackNumber,
+                        JsonData = JsonConvert.SerializeObject
+                        (
+                            anglrParserStatesGenerator.GetPdaStackSnapshot (stackInfo.StateNumbers).ToDictionary
+                            (
+                                x => x.Key,
+                                x => x.Value.Select (y => y.Convert ()).ToList ()
+                            ),
+                            settings
+                        )
+                    }
+                ).ToArray ()
             };
-            int stackCounter = 0;
-            foreach (var stackInfo in anglrGetPdaSnapshotRequest.StackInfos)
-            {
-                AnglrGetPdaSnapshotStackResponseInfo stackResponseInfo =
-                    response.StackInfos [stackCounter++] = new AnglrGetPdaSnapshotStackResponseInfo ();
-                stackResponseInfo.StackNumber = stackInfo.StackNumber;
-                PdaStackConfigSet stackConfigSet = anglrParserStatesGenerator.GetPdaStackSnapshot (stackInfo.StateNumbers);
-                Dictionary<int, List<PdaRhsProduction>> configs =
-                    stackConfigSet.ToDictionary (x => x.Key, x => x.Value.Select (y => y.Convert ()).ToList ());
-                if (false)
-                {
-                    Logger?.InfoLine ($"PDA stack {stackInfo.StackNumber}");
-                    anglrParserStatesGenerator.DisplayPdaStackSnapshot (stackConfigSet);
-                }
-                if (stackConfigSet != null)
-                    stackResponseInfo.JsonData = JsonConvert.SerializeObject (configs, settings);
-                else
-                    stackResponseInfo.JsonData = "";
-            }
-            return response;
         }
 
         private void CheckStateConflicts (AnglrParserStatesGenerator anglrParserStatesGenerator)
