@@ -980,16 +980,21 @@ namespace AnglrLangExtension
                         foreach (var stackInfo in pdaSnapshotResponse.StackInfos)
                         {
                             Logger?.InfoLine ($"\tstack: {stackInfo.StackNumber}");
-                            Logger?.InfoLine ($"\tjson:  {stackInfo.JsonData}");
+                            //Logger?.InfoLine ($"\tjson:  {stackInfo.JsonData}");
                             if (true)
                             {
-                                Dictionary<int, List<PdaRhsProduction>> stackConfigSet = JsonConvert.DeserializeObject<Dictionary<int, List<PdaRhsProduction>>> (stackInfo.JsonData, settings);
-                                foreach (var stackConfig in stackConfigSet)
-                                {
-                                    Logger?.InfoLine ($"\tstate {stackConfig.Key}");
-                                    foreach (var transition in stackConfig.Value)
-                                        Logger?.InfoLine ($"\t\t{transition}");
-                                }
+                                PdaRhsProduction production = JsonConvert.DeserializeObject<PdaRhsProduction> (stackInfo.JsonData, settings);
+                                production?.Visit
+                                (
+                                    (p, d) =>
+                                    {
+                                        string indent = "";
+                                        while (d-- > 0)
+                                            indent += '.';
+                                        Logger?.InfoLine ($"{indent}{p}");
+                                    },
+                                    0
+                                );
                             }
                         }
                     }
@@ -1003,7 +1008,7 @@ namespace AnglrLangExtension
 
                 foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
                 {
-                    if (true)
+                    if (false)
                     {
                         AnglrPDAViableSet pdaSetList = await AnalyzePDAStack (stack);
                         AnglrPDAViableSet pdaReducedList = pdaSetList.ReducePDASnapshot ();
@@ -1034,7 +1039,7 @@ namespace AnglrLangExtension
                     }
                     AnglrPDAViableSet pdaReducedList = viableSets [stack.PDAStackId];
                     AnglrPDASet pdaSet = null;
-                    if (true)
+                    if (false)
                     {
                         //foreach (var pda in pdaReducedList)
                         //    pda?.Display ("PDA CELL STATE");

@@ -10,10 +10,9 @@ namespace AnglrLibrary
 	[Serializable]
 	internal class Constants
 	{
-		public const int TOKEN_ACCEPT = 0;
+		public const int TOKEN_START = 0;
 		public const int TOKEN_EOF = 1;
 		public const int TOKEN_ERROR = 2;
-		public const int TOKEN_START = 3;
 	}
 
 	/// <summary>

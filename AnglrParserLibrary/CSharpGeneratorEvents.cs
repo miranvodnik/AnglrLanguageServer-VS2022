@@ -100,7 +100,7 @@ namespace AnglrLibrary
         {
             m_errorToken = null;
             m_eofToken = null;
-            m_acceptToken = null;
+            m_startToken = null;
 
             m_prodlist = new prodlist ();
             m_proddict = new proddict ();
@@ -1063,7 +1063,7 @@ namespace AnglrLibrary
                         InitGenerator ();
                         (m_errorToken = insertSymbol ("error", (uint) AnglrClassificationType.TerminalName, Constants.TOKEN_ERROR, false)).SymbolUsageFlag = true;
                         (m_eofToken = insertSymbol ("$eof-token", (uint) AnglrClassificationType.TerminalName, Constants.TOKEN_EOF, false)).SymbolUsageFlag = true;
-                        (m_acceptToken = insertSymbol ("$accept", (uint) AnglrClassificationType.NonTerminalName, Constants.TOKEN_ACCEPT, false)).SymbolUsageFlag = true;
+                        (m_startToken = insertSymbol ("$start", (uint) AnglrClassificationType.NonTerminalName, Constants.TOKEN_START, false)).SymbolUsageFlag = true;
                     }
                     {
                         SyntaxTreeToken p_identifier = p__parser_part_.m__identifier_;
@@ -1098,23 +1098,23 @@ namespace AnglrLibrary
                     }
                     if (m_startProductionNode != null)
                     {
-                        RhsProduction p_RhsProduction = new RhsProduction (m_acceptToken);
+                        RhsProduction p_RhsProduction = new RhsProduction (m_startToken);
                         p_RhsProduction.add (new RhsNode (m_startProductionNode.ProductionName));
                         p_RhsProduction.add (new RhsNode (m_eofToken));
 
-                        RhsProductionNode p_RhsProductionNode = new RhsProductionNode (m_acceptToken);
+                        RhsProductionNode p_RhsProductionNode = new RhsProductionNode (m_startToken);
                         p_RhsProductionNode.add (p_RhsProduction);
 
                         m_firstRhsState = new RhsState (m_startProductionNode.ProductionName, m_prodlist);
                         m_firstRhsState.add (new RhsConfiguration (p_RhsProduction, new rhsenumerator (p_RhsProduction.rhsNodes)));
 
-                        m_prodlist [m_acceptToken] = p_RhsProductionNode;
+                        m_prodlist [m_startToken] = p_RhsProductionNode;
                         m_proddict [p_RhsProduction.productionNumber] = p_RhsProduction;
 
                         // create terminal and non-terminal codes
                         tokenFlags [Constants.TOKEN_ERROR] = true;
                         tokenFlags [Constants.TOKEN_EOF] = true;
-                        tokenFlags [Constants.TOKEN_ACCEPT] = true;
+                        tokenFlags [Constants.TOKEN_START] = true;
                         m_maxTerminalNr = SymbolTable.createSymbolList (m_terminals, (uint) AnglrClassificationType.TerminalName, declarationPartSymbol);
                         {
                             int index = 258;
@@ -1263,7 +1263,7 @@ namespace AnglrLibrary
 
         internal SymbolToken m_errorToken { get; private set; } = null;
         internal SymbolToken m_eofToken { get; private set; } = null;
-        internal SymbolToken m_acceptToken { get; private set; } = null;
+        internal SymbolToken m_startToken { get; private set; } = null;
 
         internal prodlist m_prodlist { get; private set; } = new prodlist ();
         internal proddict m_proddict { get; private set; } = new proddict ();
@@ -1355,7 +1355,7 @@ namespace AnglrLibrary
         {
             m_errorToken = null;
             m_eofToken = null;
-            m_acceptToken = null;
+            m_startToken = null;
 
             m_prodlist = new prodlist ();
             m_proddict = new proddict ();
@@ -2303,7 +2303,7 @@ namespace AnglrLibrary
                         InitGenerator ();
                         m_errorToken = insertSymbol ("error", (uint) AnglrClassificationType.TerminalName, Constants.TOKEN_ERROR, false);
                         m_eofToken = insertSymbol ("$eof-token", (uint) AnglrClassificationType.TerminalName, Constants.TOKEN_EOF, false);
-                        m_acceptToken = insertSymbol ("$accept", (uint) AnglrClassificationType.NonTerminalName, Constants.TOKEN_ACCEPT, false);
+                        m_startToken = insertSymbol ("$start", (uint) AnglrClassificationType.NonTerminalName, Constants.TOKEN_START, false);
                     }
                     {
                         SyntaxTreeToken p_identifier = p__parser_part_.m__identifier_;
@@ -2338,23 +2338,23 @@ namespace AnglrLibrary
                     }
                     if (m_startProductionNode != null)
                     {
-                        RhsProduction p_RhsProduction = new RhsProduction (m_acceptToken);
+                        RhsProduction p_RhsProduction = new RhsProduction (m_startToken);
                         p_RhsProduction.add (new RhsNode (m_startProductionNode.ProductionName));
                         p_RhsProduction.add (new RhsNode (m_eofToken));
 
-                        RhsProductionNode p_RhsProductionNode = new RhsProductionNode (m_acceptToken);
+                        RhsProductionNode p_RhsProductionNode = new RhsProductionNode (m_startToken);
                         p_RhsProductionNode.add (p_RhsProduction);
 
                         m_firstRhsState = new RhsState (m_startProductionNode.ProductionName, m_prodlist);
                         m_firstRhsState.add (new RhsConfiguration (p_RhsProduction, new rhsenumerator (p_RhsProduction.rhsNodes)));
 
-                        m_prodlist [m_acceptToken] = p_RhsProductionNode;
+                        m_prodlist [m_startToken] = p_RhsProductionNode;
                         m_proddict [p_RhsProduction.productionNumber] = p_RhsProduction;
 
                         // create terminal and non-terminal codes
                         tokenFlags [Constants.TOKEN_ERROR] = true;
                         tokenFlags [Constants.TOKEN_EOF] = true;
-                        tokenFlags [Constants.TOKEN_ACCEPT] = true;
+                        tokenFlags [Constants.TOKEN_START] = true;
                         m_maxTerminalNr = SymbolTable.createSymbolList (m_terminals, (uint) AnglrClassificationType.TerminalName, declarationPartSymbol);
                         {
                             int index = 258;
@@ -2502,7 +2502,7 @@ namespace AnglrLibrary
 
         internal SymbolToken m_errorToken { get; private set; } = null;
         internal SymbolToken m_eofToken { get; private set; } = null;
-        internal SymbolToken m_acceptToken { get; private set; } = null;
+        internal SymbolToken m_startToken { get; private set; } = null;
 
         internal prodlist m_prodlist { get; private set; } = new prodlist ();
         internal proddict m_proddict { get; private set; } = new proddict ();

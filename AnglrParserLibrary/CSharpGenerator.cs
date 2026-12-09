@@ -4423,13 +4423,13 @@ namespace AnglrLibrary
                         foreach (var element in core.Values)
                         {
                             RhsProduction production = element.rhsProduction;
-                            PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, element.rhsIterator.position);
+                            PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, element.rhsIterator.position, stateStack [i - element.rhsIterator.position]);
                             if (!configuration.AtEnd && (configuration.DotNode.symbolToken.id != refSymbol.id))
                                 continue;
                             if (transitions.GetViewBetween (configuration, configuration) != null)
                                 continue;
                             transitions.Add (configuration);
-                            DisplayPdaTransition (configuration);
+                            DisplayPdaTransition (configuration, 0);
                         }
                         foreach (var element in closure.Values)
                         {
@@ -4441,12 +4441,12 @@ namespace AnglrLibrary
                                 RhsNode rhsNode = production.rhsNodes [0];
                                 if (rhsNode.symbolToken.id != refSymbol.id)
                                     continue;
-                                PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, 0);
+                                PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, 0, stateNr);
                                 if (transitions.GetViewBetween (configuration, configuration) != null)
                                     continue;
                                 queue.Enqueue (production.symbolToken);
                                 transitions.Add (configuration);
-                                DisplayPdaTransition (configuration);
+                                DisplayPdaTransition (configuration, 0);
                             }
                         }
                     }
@@ -4491,7 +4491,7 @@ namespace AnglrLibrary
 
                     foreach (var transition in transitions)
                     {
-                        DisplayPdaTransition (transition);
+                        DisplayPdaTransition (transition, 0);
                     }
                 }
                 snapshotSet [stack.stackCounter] = configSets;
@@ -4499,17 +4499,13 @@ namespace AnglrLibrary
             return snapshotSet;
         }
 
-        public PdaStackConfigSet GetPdaStackSnapshot (int [] stateStack)
+        public PdaRhsProduction GetPdaStackSnapshot (int [] stateStack)
         {
             PdaStackConfigSet configSets = new PdaStackConfigSet ();
 
             int stackDepth = stateStack.Length;
 
-            List<RhsState> rhsStates = new List<RhsState> ();
-            for (int i = 0; i < stackDepth; ++i)
-            {
-                rhsStates.Add (GetRhsState (stateStack [i]));
-            }
+            var rhsStates = stateStack.Select (state => GetRhsState (state)).ToList ();
             rhsStates.Add (null);
 
             // *** COLLECT ***
@@ -4518,29 +4514,44 @@ namespace AnglrLibrary
                 int stateNr = stateStack [i];
                 PdaRhsStateConfigSet transitions = new PdaRhsStateConfigSet ();
                 configSets [stateNr] = transitions;
-                RhsState rhsState = GetRhsState (stateNr);
+                RhsState rhsState = rhsStates [i];
                 rhscfgset core = rhsState.m_core;
                 closurelist closure = rhsState.m_closure;
 
                 RhsState refState = rhsStates [i + 1];
                 SymbolToken refSymbol = null;
                 if ((refState == null) || ((refSymbol = refState.m_SymbolToken) == null))
-                    continue;
-
-                Queue<SymbolToken> queue = new Queue<SymbolToken> ();
-                queue.Enqueue (refSymbol);
-                while (queue.Count > 0)
                 {
-                    refSymbol = queue.Dequeue ();
                     foreach (var element in core.Values)
                     {
                         RhsProduction production = element.rhsProduction;
-                        PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, element.rhsIterator.position);
+                        PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, element.rhsIterator.position, stateStack [i - element.rhsIterator.position]);
+                        if (transitions.GetViewBetween (configuration, configuration).Count > 0)
+                            continue;
+                        transitions.Add (configuration);
+                        configuration.States.Add (stateNr);
+                    }
+                    continue;
+                }
+
+                PdaRhsConfiguration refConfiguration = null;
+                Queue<PdaRhsConfiguration> queue = new Queue<PdaRhsConfiguration> ();
+                queue.Enqueue (refConfiguration);
+                while (queue.Count > 0)
+                {
+                    if ((refConfiguration = queue.Dequeue ()) != null)
+                        refSymbol = refConfiguration.RhsProduction.symbolToken;
+                    foreach (var element in core.Values)
+                    {
+                        RhsProduction production = element.rhsProduction;
+                        PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, element.rhsIterator.position, stateStack [i - element.rhsIterator.position]);
                         if (!configuration.AtEnd && (configuration.DotNode.symbolToken.id != refSymbol.id))
                             continue;
                         if (transitions.GetViewBetween (configuration, configuration).Count > 0)
                             continue;
                         transitions.Add (configuration);
+                        for (int j = i - element.rhsIterator.position; j <= i; ++j)
+                            configuration.States.Add (stateStack [j]);
                     }
                     foreach (var element in closure.Values)
                     {
@@ -4552,44 +4563,134 @@ namespace AnglrLibrary
                             RhsNode rhsNode = production.rhsNodes [0];
                             if (rhsNode.symbolToken.id != refSymbol.id)
                                 continue;
-                            PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, 0);
-                            if (transitions.GetViewBetween (configuration, configuration).Count > 0)
+                            PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, 0, stateNr);
+                            var result = transitions.GetViewBetween (configuration, configuration);
+                            if (result.Count > 0)
                                 continue;
-                            queue.Enqueue (production.symbolToken);
                             transitions.Add (configuration);
+                            configuration.States.Add (stateNr);
+                            configuration.Parent = refConfiguration;
+                            queue.Enqueue (configuration);
                         }
                     }
                 }
             }
 
             // *** OPTIMIZE ***
-            for (int i = 0; i < stackDepth - 1; ++i)
+            for (int i = 0; i < stackDepth; ++i)
             {
-                int stateNr = stateStack [i];
-                int refStateNr = stateStack [i + 1];
+                int previousIndex = Math.Max (i - 1, 0);
+                int currentIndex = i;
+                int nextIndex = Math.Min (i + 1, stackDepth - 1);
 
-                RhsState refState = rhsStates [i + 1];
-                SymbolToken refSymbol = null;
-                if ((refState == null) || ((refSymbol = refState.m_SymbolToken) == null))
-                    continue;
+                int previousStateNr = stateStack [previousIndex];
+                int currentStateNr = stateStack [currentIndex];
+                int nextStateNr = stateStack [nextIndex];
+
+                RhsState previousState = rhsStates [previousIndex];
+                RhsState currentState = rhsStates [currentIndex];
+                RhsState nextState = rhsStates [nextIndex];
+
+                PdaRhsStateConfigSet previousTransitions = configSets [previousStateNr];
+                PdaRhsStateConfigSet currentTransitions = configSets [currentStateNr];
+                PdaRhsStateConfigSet nextTransitions = configSets [nextStateNr];
 
                 PdaRhsStateConfigSet transitions = new PdaRhsStateConfigSet ();
-                PdaRhsStateConfigSet oldTransitions = configSets [stateNr];
-                PdaRhsStateConfigSet refTransitions = configSets [refStateNr];
 
-                foreach (var transition in oldTransitions)
+                if (previousIndex != currentIndex)
                 {
-                    if (transition.AtEnd || (transition.DotNode.symbolToken.id != refSymbol.id))
+                    foreach (var currentTransition in currentTransitions)
                     {
-                        transitions.Add (transition);
-                        continue;
+                        if (currentTransition.DotPosition == 0)
+                        {
+                            transitions.Add (currentTransition);
+                            continue;
+                        }
+                        var transition = currentTransition.Previous ();
+                        if (previousTransitions.GetViewBetween (transition, transition).Count > 0)
+                            transitions.Add (currentTransition);
                     }
-                    if (transitions.GetViewBetween (transition, transition).Count == 0)
-                        transitions.Add (transition);
                 }
-                configSets [stateNr] = transitions;
+                if (currentIndex != nextIndex)
+                {
+                    foreach (var currentTransition in currentTransitions)
+                    {
+                        if (currentTransition.DotPosition == 0)
+                        {
+                            transitions.Add (currentTransition);
+                            continue;
+                        }
+                        var transition = currentTransition.Next ();
+                        if (nextTransitions.GetViewBetween (transition, transition).Count > 0)
+                            transitions.Add (currentTransition);
+                    }
+                }
+                configSets [currentStateNr] = transitions;
             }
-            return configSets;
+
+            // *** CONNECT ***
+            int index = stackDepth;
+            while (--index > 0)
+            {
+                int currentStateNr = stateStack [index];
+                int previousStateNr = stateStack [index - 1];
+                PdaRhsStateConfigSet currentSet = configSets [currentStateNr];
+                PdaRhsStateConfigSet previousSet = configSets [previousStateNr];
+                foreach (var configuration in currentSet)
+                {
+                    PdaRhsConfiguration previousConfig = configuration.Previous ();
+                    SortedSet<PdaRhsConfiguration> resultSet = previousSet.GetViewBetween (previousConfig, previousConfig);
+                    if (resultSet.Count <= 0)
+                        continue;
+                    resultSet.First ().Children.Add (configuration);
+                }
+                List<PdaRhsConfiguration> previousList = previousSet.Select (x => x).ToList ();
+                foreach (var configuration in previousList)
+                {
+                    if (configuration.DotPosition > 0)
+                        continue;
+                    SymbolToken symbolToken = configuration.RhsProduction.symbolToken;
+                    foreach (var previousConfig in previousSet)
+                    {
+                        if (previousConfig.AtEnd)
+                            continue;
+                        if (previousConfig.DotNode.symbolToken.id != symbolToken.id)
+                            continue;
+                        previousConfig.Children.Add (configuration);
+                    }
+                }
+            }
+
+            PdaRhsConfiguration pdacfg = VisitAllChildren (configSets);
+            ++PdaRhsConfiguration.RecursionCounterControl;
+            return pdacfg.Convert ();
+        }
+
+        public void VisitChildren (PdaRhsConfiguration configuration, int depth)
+        {
+            if (configuration.RecursionCounter >= PdaRhsConfiguration.RecursionCounterControl)
+                return;
+            configuration.RecursionCounter = PdaRhsConfiguration.RecursionCounterControl;
+            //DisplayPdaTransition (configuration, depth);
+            foreach (var child in configuration.Children)
+                VisitChildren (child, depth + 1);
+        }
+
+        public PdaRhsConfiguration VisitAllChildren (PdaStackConfigSet cfgset)
+        {
+            foreach (var stateCfg in cfgset)
+            {
+                foreach (var cfg in stateCfg.Value)
+                {
+                    if (cfg.RhsProduction.symbolToken.index != 0)
+                        continue;
+                    ++PdaRhsConfiguration.RecursionCounterControl;
+                    VisitChildren (cfg, 0);
+                    return cfg;
+                }
+                break;
+            }
+            return null;
         }
 
         public void DisplayPdaSnapshot (PdaSnapshotConfigSet pdaSnapshot)
@@ -4616,11 +4717,11 @@ namespace AnglrLibrary
         {
             foreach (var transition in stateCfgSet)
             {
-                DisplayPdaTransition (transition);
+                DisplayPdaTransition (transition, 0);
             }
         }
 
-        public void DisplayPdaTransition (PdaRhsConfiguration transition)
+        public void DisplayPdaTransition (PdaRhsConfiguration transition, int depth)
         {
             Logger?.InfoLine
             (
@@ -4628,7 +4729,10 @@ namespace AnglrLibrary
                 {
                     StringBuilder sb = new StringBuilder ();
                     RhsProduction production = t.RhsProduction;
-                    sb.Append ($"\t\t{production.symbolToken.name}:");
+                    string indent = "";
+                    while (depth-- > 0)
+                        indent += ' ';
+                    sb.Append ($"\t\t{indent}{production.symbolToken.name}:");
                     bool reduction = true;
                     int rhsPosition = 0;
                     foreach (var node in transition)

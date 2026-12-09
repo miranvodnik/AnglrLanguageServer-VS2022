@@ -1508,11 +1508,7 @@ namespace AnglrLSPServerProcess
                         StackNumber = stackInfo.StackNumber,
                         JsonData = JsonConvert.SerializeObject
                         (
-                            anglrParserStatesGenerator.GetPdaStackSnapshot (stackInfo.StateNumbers).ToDictionary
-                            (
-                                x => x.Key,
-                                x => x.Value.Select (y => y.Convert ()).ToList ()
-                            ),
+                            anglrParserStatesGenerator.GetPdaStackSnapshot (stackInfo.StateNumbers),
                             settings
                         )
                     }
