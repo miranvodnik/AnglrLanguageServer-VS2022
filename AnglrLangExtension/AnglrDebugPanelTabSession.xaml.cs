@@ -454,7 +454,7 @@ namespace AnglrLangExtension
             SourceView.Properties.TryGetProperty<AnglrDebugPanelTabSession> ("AnglrDebugPanelTabSession", out var anglrDebugPanelTabSession);
             if ((AnglrDebugPanel = anglrDebugPanelTabSession) != null)
             {
-                Logger?.InfoLine ($"created PDA space negotiating adornment, granted access to AnglrDebugPanelTabSession instance");
+                Logger?.DebugLine ($"created PDA space negotiating adornment, granted access to AnglrDebugPanelTabSession instance");
                 AnglrDebugPanel.SnapshotChanged += AnglrDebugPanel_SnapshotChanged;
             }
             else
@@ -463,13 +463,13 @@ namespace AnglrLangExtension
 
         private void OnLayoutChanged (object sender, TextViewLayoutChangedEventArgs e)
         {
-            Logger?.InfoLine ($"PDA space negotiating adornment: layout changed");
+            Logger?.DebugLine ($"PDA space negotiating adornment: layout changed");
             //Redraw (e.NewSnapshot);
         }
 
         private void AnglrDebugPanel_SnapshotChanged (object sender, EventArgs e)
         {
-            Logger?.InfoLine ($"PDA space negotiating adornment: snapshot changed");
+            Logger?.DebugLine ($"PDA space negotiating adornment: snapshot changed");
             //Redraw (SourceView.TextBuffer.CurrentSnapshot);
         }
 
@@ -481,7 +481,7 @@ namespace AnglrLangExtension
                 SourceView.Properties.TryGetProperty<AnglrDebugPanelTabSession> ("AnglrDebugPanelTabSession", out var anglrDebugPanelTabSession);
                 if ((AnglrDebugPanel = anglrDebugPanelTabSession) != null)
                 {
-                    Logger?.InfoLine ($"created PDA space negotiating adornment, granted access to AnglrDebugPanelTabSession instance");
+                    Logger?.DebugLine ($"created PDA space negotiating adornment, granted access to AnglrDebugPanelTabSession instance");
                     AnglrDebugPanel.SnapshotChanged += AnglrDebugPanel_SnapshotChanged;
                 }
                 else
@@ -529,7 +529,7 @@ namespace AnglrLangExtension
                         if (stackCells.Count > 0)
                         {
                             foreach (var c in stackCells)
-                                Logger?.InfoLine ($"\tspace tag at: {c.StartSpan} - {c.EndSpan}, state = {c.State}");
+                                Logger?.DebugLine ($"\tspace tag at: {c.StartSpan} - {c.EndSpan}, state = {c.State}");
                             var tag = new PdaSpaceAdornmentTag (
                                 stackCells,
                                 width: 0,
@@ -552,7 +552,7 @@ namespace AnglrLangExtension
                 if (stackCells.Count > 0)
                 {
                     foreach (var c in stackCells)
-                        Logger?.InfoLine ($"\tspace tag at: {c.StartSpan} - {c.EndSpan}, state = {c.State}");
+                        Logger?.DebugLine ($"\tspace tag at: {c.StartSpan} - {c.EndSpan}, state = {c.State}");
                     var tag = new PdaSpaceAdornmentTag (
                         stackCells,
                         width: 0,
@@ -977,24 +977,22 @@ namespace AnglrLangExtension
                     try
                     {
                         Logger?.InfoLine ($"PDA snapshot response:");
-                        foreach (var stackInfo in pdaSnapshotResponse.StackInfos)
-                        {
-                            Logger?.InfoLine ($"\tstack: {stackInfo.StackNumber}");
-                            //Logger?.InfoLine ($"\tjson:  {stackInfo.JsonData}");
-                            if (true)
-                            {
-                                PdaRhsProduction production = JsonConvert.DeserializeObject<PdaRhsProduction> (stackInfo.JsonData, settings);
-                                production?.Visit
+                        List<(int stackNr, PdaRhsProduction production)> viableProductions =
+                            pdaSnapshotResponse.StackInfos.Select
+                            (
+                                info =>
                                 (
-                                    (p, d) =>
-                                    {
-                                        string indent = "";
-                                        while (d-- > 0)
-                                            indent += '.';
-                                        Logger?.InfoLine ($"{indent}{p}");
-                                    },
-                                    0
-                                );
+                                    info.StackNumber,
+                                    JsonConvert.DeserializeObject<PdaRhsProduction> (info.JsonData, settings)
+                                )
+                            ).ToList ();
+                        if (true)
+                        {
+                            PdaWorker pdaWorker = new PdaWorker ((string) null, Logger);
+                            foreach (var viableProduction in viableProductions)
+                            {
+                                Logger.InfoLine ($"\tstack {viableProduction.stackNr}");
+                                pdaWorker.DisplayPdaProduction (viableProduction.production, 0);
                             }
                         }
                     }

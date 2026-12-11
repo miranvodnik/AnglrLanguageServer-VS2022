@@ -106,12 +106,13 @@ namespace AnglrLSPServerProcess
         public Uri uri { get; private set; }
         public string [] lines { get; private set; }
 
+        public PdaWorker pdaWorker { get; private set; }
         public anglrCompiler anglrCompiler { get; private set; }
         public AnglrHtmlColorizer anglrHtmlColorizer { get; private set; }
         public AnglrSyntaxTreeGenerator anglrSyntaxTreeGenerator { get; private set; }
         public AnglrSpanGenerator anglrSpanGenerator { get; private set; }
         public AnglrReferencesGenerator anglrReferencesGenerator { get; private set; }
-        public AnglrParserStatesGenerator anglrParserStatesGenerator { get; private set; }
+        public AnglrParserStatesGenerator anglrParserStatesGenerator { get => pdaWorker?.GrammarStatesGenerator; }
         public AnglrProdToTextEmiter anglrProdToTextEmiter { get; private set; } = new AnglrProdToTextEmiter ();
         public AnglrTokenNavigatorInfo anglrTokenNavigatorInfo { get; private set; } = new AnglrTokenNavigatorInfo ();
 
@@ -228,12 +229,13 @@ namespace AnglrLSPServerProcess
                 }
                 else
                 {
+                    pdaWorker = new PdaWorker (anglrCompiler, Logger);
+                    pdaWorker.InvokeAnglrCompiler ();
                     Logger?.InfoLine ($"parse OK '{fileName}'");
                     anglrSpanGenerator = new AnglrSpanGenerator (anglrCompiler);
                     anglrReferencesGenerator = new AnglrReferencesGenerator (anglrCompiler);
                     anglrSyntaxTreeGenerator = new AnglrSyntaxTreeGenerator (AnglrLSPTarget);
                     anglrHtmlColorizer = new AnglrHtmlColorizer (AnglrLSPTarget);
-                    anglrParserStatesGenerator = new AnglrParserStatesGenerator (anglrCompiler);
                     foreach (SyntaxTreeBase node in (syntaxTrees = anglrCompiler.parseList))
                     {
                         node.reparent (null);
@@ -245,7 +247,6 @@ namespace AnglrLSPServerProcess
                         //anglrSyntaxTreeGenerator.GenerateNames (anglrSyntaxTreeGenerator.SyntaxTree);
                         anglrHtmlColorizer.Traverse ((_anglr_file_fragment_) node);    // 1st step
                         anglrHtmlColorizer.Traverse ((_anglr_file_fragment_) node);    // 2nd step
-                        anglrParserStatesGenerator.GenerateParserStates ();
                         TraverseCommon ((_anglr_file_fragment_) node);
                     }
                 }
@@ -286,12 +287,13 @@ namespace AnglrLSPServerProcess
                 }
                 else
                 {
+                    pdaWorker = new PdaWorker (anglrCompiler, Logger);
+                    pdaWorker.InvokeAnglrCompiler ();
                     Logger?.InfoLine ($"parse OK '{fileName}'");
                     anglrSpanGenerator = new AnglrSpanGenerator (anglrCompiler);
                     anglrReferencesGenerator = new AnglrReferencesGenerator (anglrCompiler);
                     anglrSyntaxTreeGenerator = new AnglrSyntaxTreeGenerator (AnglrLSPTarget);
                     anglrHtmlColorizer = new AnglrHtmlColorizer (AnglrLSPTarget);
-                    anglrParserStatesGenerator = new AnglrParserStatesGenerator (anglrCompiler);
                     foreach (SyntaxTreeBase node in (syntaxTrees = anglrCompiler.parseList))
                     {
                         node.reparent (null);
@@ -302,7 +304,6 @@ namespace AnglrLSPServerProcess
                         //anglrSyntaxTreeGenerator.GenerateNames (anglrSyntaxTreeGenerator.SyntaxTree);
                         anglrHtmlColorizer.Traverse ((_anglr_file_fragment_) node);    // 1st step
                         anglrHtmlColorizer.Traverse ((_anglr_file_fragment_) node);    // 2nd step
-                        anglrParserStatesGenerator.GenerateParserStates ();
                         TraverseCommon ((_anglr_file_fragment_) node);
                     }
                 }
@@ -1508,7 +1509,7 @@ namespace AnglrLSPServerProcess
                         StackNumber = stackInfo.StackNumber,
                         JsonData = JsonConvert.SerializeObject
                         (
-                            anglrParserStatesGenerator.GetPdaStackSnapshot (stackInfo.StateNumbers),
+                            pdaWorker.GetRootPdaProductions(pdaWorker.GetPdaStackSnapshot (stackInfo.StateNumbers)),
                             settings
                         )
                     }
