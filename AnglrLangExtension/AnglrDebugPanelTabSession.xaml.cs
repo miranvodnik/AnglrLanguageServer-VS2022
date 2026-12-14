@@ -961,60 +961,45 @@ namespace AnglrLangExtension
                 Logger?.DebugLine ($"{GetPDASnapshotResponse.DeltaSourceText}");
                 Logger?.DebugLine ($"\n*** END   OF DELTA SOURCE TEXT POSITION = {GetPDASnapshotResponse.EndSpan} ***");
 
-                Dictionary<int, AnglrPDAViableSet> viableSets = new Dictionary<int, AnglrPDAViableSet> ();
-
                 AnalyzePdaStateSpans ();
-                AnglrGetPdaSnapshotResponse pdaSnapshotResponse = await InvokePdaSnapshotRequestAsync ();
 
-                if (pdaSnapshotResponse != null)
+                AnglrGetPdaSnapshotResponse pdaSnapshotResponse = null;
+                Dictionary<int, PdaRhsProduction> viableProductions = null;
+                JsonSerializerSettings settings = new JsonSerializerSettings
                 {
-                    JsonSerializerSettings settings = new JsonSerializerSettings
+                    TypeNameHandling = TypeNameHandling.All,
+                    ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
+                    MaxDepth = null
+                };
+                try
+                {
+                    pdaSnapshotResponse = await InvokePdaSnapshotRequestAsync ();
+                    viableProductions =
+                        pdaSnapshotResponse?.StackInfos.ToDictionary
+                        (
+                            info => info.StackNumber,
+                            info => JsonConvert.DeserializeObject<PdaRhsProduction> (info.JsonData, settings)
+                        );
+                }
+                catch (Exception ex)
+                {
+                    Logger?.ErrorLine (ex, $"\tjson data deserialization failed");
+                }
+
+                if (viableProductions != null)
+                {
+                    Logger?.InfoLine ($"PDA snapshot response:");
+                    if (true)
                     {
-                        TypeNameHandling = TypeNameHandling.All,
-                        ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
-                        MaxDepth = null
-                    };
-                    try
-                    {
-                        Logger?.InfoLine ($"PDA snapshot response:");
-                        List<(int stackNr, PdaRhsProduction production)> viableProductions =
-                            pdaSnapshotResponse.StackInfos.Select
-                            (
-                                info =>
-                                (
-                                    info.StackNumber,
-                                    JsonConvert.DeserializeObject<PdaRhsProduction> (info.JsonData, settings)
-                                )
-                            ).ToList ();
-                        if (true)
+                        foreach (var viableProduction in viableProductions)
                         {
-                            PdaWorker pdaWorker = new PdaWorker ((string) null, Logger);
-                            foreach (var viableProduction in viableProductions)
-                            {
-                                Logger.InfoLine ($"\tstack {viableProduction.stackNr}");
-                                pdaWorker.DisplayPdaProduction (viableProduction.production, 0);
-                            }
+                            Logger.InfoLine ($"\tstack {viableProduction.Key}");
+                            viableProduction.Value.Display (Logger, 0);
                         }
-                    }
-                    catch (Exception ex)
-                    {
-                        Logger?.ErrorLine (ex, $"\tjson data deserialization failed");
                     }
                 }
                 else
                     Logger?.InfoLine ($"PDA snapshot response == null");
-
-                foreach (var stack in GetPDASnapshotResponse.PDAStackSet)
-                {
-                    if (false)
-                    {
-                        AnglrPDAViableSet pdaSetList = await AnalyzePDAStack (stack);
-                        AnglrPDAViableSet pdaReducedList = pdaSetList.ReducePDASnapshot ();
-                        viableSets [stack.PDAStackId] = pdaReducedList;
-                    }
-                    else
-                        viableSets [stack.PDAStackId] = null;
-                }
 
                 await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync ();
 
@@ -1035,18 +1020,6 @@ namespace AnglrLangExtension
                         Logger?.DebugLine ($"\t{cell.State}\t{cell.Code}\t\t{cell.Name}\t\t{cell.Value}");
                         Logger?.DebugLine ($"\t\t{new AnglrSelection (cell.StartSpan, cell.EndSpan)}");
                     }
-                    AnglrPDAViableSet pdaReducedList = viableSets [stack.PDAStackId];
-                    AnglrPDASet pdaSet = null;
-                    if (false)
-                    {
-                        //foreach (var pda in pdaReducedList)
-                        //    pda?.Display ("PDA CELL STATE");
-                        foreach (var pda in pdaReducedList)
-                        {
-                            pdaSet = pda;
-                            break;
-                        }
-                    }
 
                     AnglrPDASnapshotViewerTab viewerTab = null;
                     if (!tabItems.TryGetValue (stack.PDAStackId, out var tabItem))
@@ -1065,23 +1038,18 @@ namespace AnglrLangExtension
                     }
                     newTabItems [stack.PDAStackId] = tabItem;
 
-                    if (pdaSet != null)
-                    {
-                        AnglrPDASnapshotDrawing pdaShapshotDrawing = new AnglrPDASnapshotDrawing (Logger, pdaSet);
-                        pdaShapshotDrawing.Draw ();
-                        pdaShapshotDrawing.Offset = new Vector (0, 0);
-                        pdaShapshotDrawing.ComputeVisualBounds ();
+                    AnglrPDASnapshotDrawing pdaShapshotDrawing = new AnglrPDASnapshotDrawing (Logger, viableProductions [stack.PDAStackId], stack);
+                    pdaShapshotDrawing.Draw ();
+                    pdaShapshotDrawing.Offset = new Vector (0, 0);
+                    pdaShapshotDrawing.ComputeVisualBounds ();
 
-                        AnglrParserPartDrawingCanvas drawingCanvas = viewerTab.pdaSnapshotVisual;
-                        drawingCanvas.Logger = Logger;
-                        drawingCanvas.Clear ();
-                        drawingCanvas.AddVisual (pdaShapshotDrawing);
-                        drawingCanvas.Width = pdaShapshotDrawing.Width;
-                        drawingCanvas.Height = pdaShapshotDrawing.Height;
-                        drawingCanvas.InvalidateVisual ();
-
-                        CreateVisuals (stack);
-                    }
+                    AnglrParserPartDrawingCanvas drawingCanvas = viewerTab.pdaSnapshotVisual;
+                    drawingCanvas.Logger = Logger;
+                    drawingCanvas.Clear ();
+                    drawingCanvas.AddVisual (pdaShapshotDrawing);
+                    drawingCanvas.Width = pdaShapshotDrawing.Width;
+                    drawingCanvas.Height = pdaShapshotDrawing.Height;
+                    drawingCanvas.InvalidateVisual ();
                 }
 
                 foreach (var key in tabItems.Keys)
@@ -1224,91 +1192,6 @@ namespace AnglrLangExtension
                 var point = new SnapshotPoint (ProjectionBuffer.CurrentSnapshot, ProjectionBuffer.CurrentSnapshot.Length);
                 WpfTextView.Caret.MoveTo (point);
                 WpfTextView.DisplayTextLineContainingBufferPosition (point, 0.0, ViewRelativePosition.Bottom);
-            }
-        }
-
-        private async Task<AnglrPDAViableSet> AnalyzePDAStack (AnglrDebuggerGetPDAStack stack)
-        {
-            int counter = 0;
-
-            AnglrPDAViableSet list = new AnglrPDAViableSet (Logger);
-            try
-            {
-                AnglrDrawingDictionary dictionary = DictionaryItem?.Drawings;
-                if (dictionary == null)
-                {
-                    Logger?.ErrorLine ($"dictionary = null");
-                    return list;
-                }
-
-                bool full = false;
-                foreach (var cell in stack.PDAStackCells.Reverse ())
-                {
-                    AnglrGetParserStateItemResult pdaStateItem = await anglrLangService?.InvokeGetParserState (new AnglrGetParserStateItemParams ()
-                    {
-                        TextDocument = new TextDocumentIdentifier ()
-                        {
-                            Uri = null
-                        },
-                        MagicNr = MagicNumber,
-                        StateNr = cell.State
-                    });
-                    if (pdaStateItem == null)
-                        continue;
-                    AnglrPDASet anglrPDASet = new AnglrPDASet (pdaStateItem, Logger);
-                    anglrPDASet.Load (full);
-                    list.Add (anglrPDASet);
-                    counter += anglrPDASet.Count;
-                    full = true;
-                }
-                Logger?.DebugLine ($"generated {counter} visuals");
-                list.Reverse ();
-            }
-            catch (Exception e)
-            {
-                Logger?.ErrorLine (e, $"cannot analyze PDA stack");
-            }
-            return list;
-        }
-
-        private void CreateVisuals (AnglrDebuggerGetPDAStack pdaStack)
-        {
-            return;
-            layer.RemoveAllAdornments ();
-            IWpfTextViewLineCollection textViewLines = WpfTextView.TextViewLines;
-            Logger?.InfoLine ($"*** CREATE VISUALS ***");
-            foreach (var cell in pdaStack.PDAStackCells)
-            {
-                (int lineno, int column) StartSpan = cell.StartSpan;
-                (int lineno, int column) EndSpan = cell.EndSpan;
-                Logger?.InfoLine ($"\tspan: {StartSpan} - {EndSpan}");
-                ITextSnapshot snapshot = TextBuffer.CurrentSnapshot;
-                ITextSnapshotLine startSnapshotLine = snapshot.GetLineFromLineNumber (StartSpan.lineno);
-                ITextSnapshotLine endSnapshotLine = snapshot.GetLineFromLineNumber (EndSpan.lineno);
-                SnapshotPoint startSnapshotPoint = startSnapshotLine.Start + StartSpan.column;
-                SnapshotPoint endSnapshotPoint = endSnapshotLine.Start + EndSpan.column;
-                SnapshotSpan snapshotSpan = new SnapshotSpan (startSnapshotPoint, endSnapshotPoint);
-                Geometry geometry = textViewLines.GetLineMarkerGeometry (snapshotSpan);
-                if (geometry == null)
-                    continue;
-                Rect bounds = geometry.Bounds;
-                Logger?.InfoLine ($"\tgeometry bounds: ({bounds.Left}, {bounds.Top}, {bounds.Width}, {bounds.Height})");
-                var drawing = new GeometryDrawing (this.brush, this.pen, geometry);
-                drawing.Freeze ();
-
-                var drawingImage = new DrawingImage (drawing);
-                drawingImage.Freeze ();
-
-                var image = new Image
-                {
-                    Source = drawingImage,
-                };
-
-                // Align the image with the top of the bounds of the text geometry
-                Canvas.SetLeft (image, geometry.Bounds.Left);
-                Canvas.SetTop (image, geometry.Bounds.Top);
-
-                layer.AddAdornment (AdornmentPositioningBehavior.TextRelative, snapshotSpan, null, image, null);
             }
         }
 

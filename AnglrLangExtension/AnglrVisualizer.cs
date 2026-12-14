@@ -1,6 +1,7 @@
 ﻿using Anglr.Parser;
 using Anglr.Parser.Core;
 using Anglr.Parser.SyntaxTree;
+using AnglrDebuggerJsonRpcMessages;
 using AnglrJsonRpcMethods;
 using AnglrLibrary;
 using AnglrLogLibrary;
@@ -137,38 +138,38 @@ namespace AnglrLangExtension
                 {
                     switch (mouseEventKind)
                     {
-                        case AnglrMouseEventKind.None:
-                            break;
-                        case AnglrMouseEventKind.MouseDown:
-                            (visual as IAnglrEventHandler)?.OnMouseDown (sender, e as MouseButtonEventArgs, point, Logger);
-                            break;
-                        case AnglrMouseEventKind.MouseEnter:
-                            (visual as IAnglrEventHandler)?.OnMouseEnter (sender, e, point, Logger);
-                            break;
-                        case AnglrMouseEventKind.MouseLeave:
-                            (visual as IAnglrEventHandler)?.OnMouseLeave (sender, e, point, Logger);
-                            break;
-                        case AnglrMouseEventKind.MouseLeftButttonDown:
-                            (visual as IAnglrEventHandler)?.OnMouseLeftButtonDown (sender, e as MouseButtonEventArgs, point, Logger);
-                            break;
-                        case AnglrMouseEventKind.MouseLeftButttonUp:
-                            (visual as IAnglrEventHandler)?.OnMouseLeftButtonUp (sender, e as MouseButtonEventArgs, point, Logger);
-                            break;
-                        case AnglrMouseEventKind.MouseMove:
-                            (visual as IAnglrEventHandler)?.OnMouseMove (sender, e, point, Logger);
-                            break;
-                        case AnglrMouseEventKind.MouseRightButttonDown:
-                            (visual as IAnglrEventHandler)?.OnMouseRightButtonDown (sender, e as MouseButtonEventArgs, point, Logger);
-                            break;
-                        case AnglrMouseEventKind.MouseRightButttonUp:
-                            (visual as IAnglrEventHandler)?.OnMouseRightButtonUp (sender, e as MouseButtonEventArgs, point, Logger);
-                            break;
-                        case AnglrMouseEventKind.MouseUp:
-                            (visual as IAnglrEventHandler)?.OnMouseUp (sender, e as MouseButtonEventArgs, point, Logger);
-                            break;
-                        case AnglrMouseEventKind.MouseWheel:
-                            (visual as IAnglrEventHandler)?.OnMouseWheel (sender, e as MouseWheelEventArgs, point, Logger);
-                            break;
+                    case AnglrMouseEventKind.None:
+                        break;
+                    case AnglrMouseEventKind.MouseDown:
+                        (visual as IAnglrEventHandler)?.OnMouseDown (sender, e as MouseButtonEventArgs, point, Logger);
+                        break;
+                    case AnglrMouseEventKind.MouseEnter:
+                        (visual as IAnglrEventHandler)?.OnMouseEnter (sender, e, point, Logger);
+                        break;
+                    case AnglrMouseEventKind.MouseLeave:
+                        (visual as IAnglrEventHandler)?.OnMouseLeave (sender, e, point, Logger);
+                        break;
+                    case AnglrMouseEventKind.MouseLeftButttonDown:
+                        (visual as IAnglrEventHandler)?.OnMouseLeftButtonDown (sender, e as MouseButtonEventArgs, point, Logger);
+                        break;
+                    case AnglrMouseEventKind.MouseLeftButttonUp:
+                        (visual as IAnglrEventHandler)?.OnMouseLeftButtonUp (sender, e as MouseButtonEventArgs, point, Logger);
+                        break;
+                    case AnglrMouseEventKind.MouseMove:
+                        (visual as IAnglrEventHandler)?.OnMouseMove (sender, e, point, Logger);
+                        break;
+                    case AnglrMouseEventKind.MouseRightButttonDown:
+                        (visual as IAnglrEventHandler)?.OnMouseRightButtonDown (sender, e as MouseButtonEventArgs, point, Logger);
+                        break;
+                    case AnglrMouseEventKind.MouseRightButttonUp:
+                        (visual as IAnglrEventHandler)?.OnMouseRightButtonUp (sender, e as MouseButtonEventArgs, point, Logger);
+                        break;
+                    case AnglrMouseEventKind.MouseUp:
+                        (visual as IAnglrEventHandler)?.OnMouseUp (sender, e as MouseButtonEventArgs, point, Logger);
+                        break;
+                    case AnglrMouseEventKind.MouseWheel:
+                        (visual as IAnglrEventHandler)?.OnMouseWheel (sender, e as MouseWheelEventArgs, point, Logger);
+                        break;
                     }
                 }
                 return hitVisuals;
@@ -1011,73 +1012,73 @@ namespace AnglrLangExtension
         {
             switch ((_cardinality_.production_kind) Cardinality.kind)
             {
-                case _cardinality_.production_kind.g__cardinality__1:
-                    DrawOptional ();
-                    break;
-                case _cardinality_.production_kind.g__cardinality__2:
-                    DrawRepeat ();
-                    break;
-                case _cardinality_.production_kind.g__cardinality__3:
-                    DrawRepeat ();
-                    break;
-                case _cardinality_.production_kind.g__cardinality__4:
-                    DrawOptionalRepeat ();
-                    break;
-                case _cardinality_.production_kind.g__cardinality__5:
-                    DrawOptionalRepeat ();
-                    break;
-                case _cardinality_.production_kind.g__cardinality__6:
-                    DrawRepeat ();
-                    break;
-                case _cardinality_.production_kind.g__cardinality__7:
-                    DrawRepeat ();
-                    break;
-                case _cardinality_.production_kind.g__cardinality__8:
-                    DrawOptionalRepeat ();
-                    break;
-                case _cardinality_.production_kind.g__cardinality__9:
-                    DrawOptionalRepeat ();
-                    break;
-                case _cardinality_.production_kind.g__cardinality__10:
+            case _cardinality_.production_kind.g__cardinality__1:
+                DrawOptional ();
+                break;
+            case _cardinality_.production_kind.g__cardinality__2:
+                DrawRepeat ();
+                break;
+            case _cardinality_.production_kind.g__cardinality__3:
+                DrawRepeat ();
+                break;
+            case _cardinality_.production_kind.g__cardinality__4:
+                DrawOptionalRepeat ();
+                break;
+            case _cardinality_.production_kind.g__cardinality__5:
+                DrawOptionalRepeat ();
+                break;
+            case _cardinality_.production_kind.g__cardinality__6:
+                DrawRepeat ();
+                break;
+            case _cardinality_.production_kind.g__cardinality__7:
+                DrawRepeat ();
+                break;
+            case _cardinality_.production_kind.g__cardinality__8:
+                DrawOptionalRepeat ();
+                break;
+            case _cardinality_.production_kind.g__cardinality__9:
+                DrawOptionalRepeat ();
+                break;
+            case _cardinality_.production_kind.g__cardinality__10:
+            {
+                int lowLimit = -1;
+                int highLimit = -1;
+                SyntaxTreeToken lowNr = Cardinality.m__number_optional_.m__number_;
+                SyntaxTreeToken highNr = Cardinality.m__number_optional__1.m__number_;
+                if (lowNr != null)
+                    lowLimit = int.Parse (lowNr.text);
+                if (highNr != null)
+                    highLimit = int.Parse (highNr.text);
+                if ((highLimit < lowLimit) && (highLimit > 0))
+                    highLimit = lowLimit;
+                if (lowLimit <= 0)
                 {
-                    int lowLimit = -1;
-                    int highLimit = -1;
-                    SyntaxTreeToken lowNr = Cardinality.m__number_optional_.m__number_;
-                    SyntaxTreeToken highNr = Cardinality.m__number_optional__1.m__number_;
-                    if (lowNr != null)
-                        lowLimit = int.Parse (lowNr.text);
-                    if (highNr != null)
-                        highLimit = int.Parse (highNr.text);
-                    if ((highLimit < lowLimit) && (highLimit > 0))
-                        highLimit = lowLimit;
-                    if (lowLimit <= 0)
+                    switch (highLimit)
                     {
-                        switch (highLimit)
-                        {
-                            case -1:
-                                DrawOptionalRepeat ();
-                                break;
-                            case 0:
-                                break;
-                            case 1:
-                                DrawOptional ();
-                                break;
-                            default:
-                                DrawRepeat ();
-                                break;
-                        }
+                    case -1:
+                        DrawOptionalRepeat ();
+                        break;
+                    case 0:
+                        break;
+                    case 1:
+                        DrawOptional ();
+                        break;
+                    default:
+                        DrawRepeat ();
+                        break;
                     }
-                    else if (lowLimit == 1)
-                    {
-                        if (highLimit == 1)
-                            DrawInternal ();
-                        else
-                            DrawRepeat ();
-                    }
+                }
+                else if (lowLimit == 1)
+                {
+                    if (highLimit == 1)
+                        DrawInternal ();
                     else
                         DrawRepeat ();
                 }
-                break;
+                else
+                    DrawRepeat ();
+            }
+            break;
             }
         }
 
@@ -2678,170 +2679,6 @@ namespace AnglrLangExtension
     {
         public IAnglrLogger Logger { get; }
         public AnglrGetParserStateItemResult AnglrPDAState { get; }
-        public AnglrPDASet (AnglrGetParserStateItemResult anglrPDAState, IAnglrLogger logger = null) : base (new AnglrPDASetElementComparer ())
-        {
-            AnglrPDAState = anglrPDAState;
-            Logger = logger ?? new VoidAnglrLogger ();
-        }
-        public void Load (bool full)
-        {
-            foreach (var coreData in AnglrPDAState.CoreSet)
-            {
-                var production = coreData.TransitionPoint.Production;
-                var position = coreData.TransitionPoint.Position;
-                Logger?.DebugLine ($"\tadd core production {production.ProductionNumber}");
-                Add
-                (
-                    new AnglrPDAStateTransitionInfo (Logger)
-                    {
-                        Production = production,
-                        Position = position
-                    }
-                );
-            }
-            if (!full)
-                return;
-            foreach (var closureData in AnglrPDAState.ClosureSet)
-            {
-                foreach (var productionInfo in closureData.ProductionNode.ProductionSet)
-                {
-                    Logger?.DebugLine ($"\tadd closure production {productionInfo.ProductionNumber}");
-                    Add
-                    (
-                        new AnglrPDAStateTransitionInfo (Logger)
-                        {
-                            Production = productionInfo,
-                            Position = 0
-                        }
-                    );
-                }
-            }
-        }
-
-        public AnglrPDASet Reduce (AnglrPDASet ctrlCell)
-        {
-            if (ctrlCell == null)
-            {
-                foreach (var transition in this)
-                    transition.PDAStates.Add (AnglrPDAState);
-                return null;
-            }
-            AnglrPDASet reducedSet = new AnglrPDASet (AnglrPDAState, Logger);
-            try
-            {
-                foreach (var transition in ctrlCell)
-                {
-                    if (transition.Position <= 0)
-                        continue;
-                    AnglrPDAStateTransitionInfo coreTransition = new AnglrPDAStateTransitionInfo (Logger)
-                    {
-                        Production = transition.Production,
-                        Position = transition.Position - 1
-                    };
-                    if (!reducedSet.Add (coreTransition))
-                        continue;
-                }
-                int iterations = 0;
-                int changes;
-                while (true)
-                {
-                    changes = 0;
-                    List<AnglrPDAStateTransitionInfo> elementList = new List<AnglrPDAStateTransitionInfo> ();
-                    foreach (var closureTransition in reducedSet)
-                    {
-                        if (closureTransition.Position > 0)
-                            continue;
-                        int id = closureTransition.Production.ProductionName.Id;
-                        foreach (var transition in this)
-                        {
-                            AnglrGetParserStateSymbolTokenData [] nodeSet = transition.Production.RhsNodeSet;
-                            if ((nodeSet.Length > transition.Position) && (nodeSet [transition.Position].Id == id))
-                            {
-                                if (transition.Position == 0)
-                                {
-                                    AnglrGetParserStateProductionData coreProduction = transition.Production;
-                                    if (coreProduction.ProductionName.Id == coreProduction.RhsNodeSet [0].Id)
-                                        continue;
-                                }
-                                elementList.Add (transition);
-                                transition.Add (closureTransition);
-                            }
-                        }
-                    }
-                    foreach (var transition in elementList)
-                        if (reducedSet.Add (transition))
-                            ++changes;
-                    if (changes <= 0)
-                        break;
-                    if (++iterations > 100)
-                        break;
-                }
-                foreach (var transition in reducedSet)
-                    transition.PDAStates.Add (AnglrPDAState);
-            }
-            catch (Exception ex)
-            {
-                int depth = 0;
-                Logger?.ErrorLine ($"Reduce failed: cell = {AnglrPDAState.StateNumber}, ctrl cell = {ctrlCell.AnglrPDAState.StateNumber}");
-                while (ex != null)
-                {
-                    Logger?.ErrorLine ($"exception (depth = {depth++}):");
-                    Logger?.ErrorLine (ex.Message);
-                    Logger?.ErrorLine (ex.StackTrace);
-                    ex = ex.InnerException;
-                }
-            }
-            return reducedSet;
-        }
-        public void DisplayTransition (AnglrPDAStateTransitionInfo transition, object appData) => Logger?.InfoLine<AnglrPDAStateTransitionInfo>
-            (
-                (data) =>
-                {
-                    string indent = appData as string ?? "";
-                    if (appData == null)
-                        for (var element = transition; element.Parent != null; element = element.Parent)
-                            indent += "    ";
-
-                    StringBuilder sb = new StringBuilder ();
-                    AnglrGetParserStateProductionData productionData = data.Production;
-                    int index = 0;
-                    int nodePosition = data.Position;
-                    int productionNumber = productionData.ProductionNumber;
-                    string productionName = productionData.ProductionName.Name;
-                    sb.Append ($"{indent}{productionNumber} {productionName} ({productionData.ProductionName.Id}):");
-                    foreach (var node in productionData.RhsNodeSet)
-                    {
-                        if (index++ <= nodePosition)
-                            sb.Append ($" .");
-                        sb.Append ($" {node.Name} ({node.Id})");
-                    }
-                    sb.AppendLine ();
-                    sb.Append ($"{indent}    states:");
-                    foreach (var state in transition.PDAStates)
-                        sb.Append ($" {state.StateNumber}");
-                    if (transition.Children.Count > 1)
-                    {
-                        sb.AppendLine ();
-                        sb.Append ($"{indent}    {transition.Children.Count} conflicts");
-                    }
-                    return sb.ToString ();
-                },
-                transition
-            );
-        public void Display (string comment)
-        {
-            try
-            {
-                Logger?.InfoLine ($"{comment} {AnglrPDAState.StateNumber}");
-                foreach (var element in this)
-                    if (element.Parent == null)
-                        element.Traverse (DisplayTransition, null);
-            }
-            catch (Exception ex)
-            {
-                Logger?.ErrorLine (ex, $"*** DISPLAY ERROR ***");
-            }
-        }
     }
 
     public class AnglrPDAViableSet : List<AnglrPDASet>
@@ -2850,53 +2687,6 @@ namespace AnglrLangExtension
         public AnglrPDAViableSet (IAnglrLogger logger = null)
         {
             Logger = logger ?? new VoidAnglrLogger ();
-        }
-        public AnglrPDAViableSet ReducePDASnapshot ()
-        {
-            AnglrPDAViableSet viableSet = new AnglrPDAViableSet (Logger);
-            AnglrPDASet ctrlCell = null;
-            foreach (var cell in ToArray ().Reverse ())
-            {
-                AnglrPDASet anglrPdaSet = cell.Reduce (ctrlCell);
-                viableSet.Add (ctrlCell = anglrPdaSet ?? cell);
-            }
-            foreach (var pdaSet in viableSet.ToArray ().Reverse ())
-                foreach (var element in pdaSet)
-                    foreach (var child in element.Children)
-                        child.Parent = child.Parent ?? element;
-            ctrlCell = null;
-            foreach (var cell in viableSet)
-            {
-                if (ctrlCell != null)
-                {
-                    foreach (var element in ctrlCell)
-                    {
-                        if (element.Parent != null)
-                            continue;
-                        int position = element.Position;
-                        if (position <= 0)
-                            continue;
-                        int productionNumber = element.Production.ProductionNumber;
-                        foreach (var cellElt in cell)
-                        {
-                            if (cellElt.Position + 1 != position)
-                                continue;
-                            if (cellElt.Production.ProductionNumber != productionNumber)
-                                continue;
-                            foreach (var child in element.Children)
-                            {
-                                child.Parent = cellElt;
-                                cellElt.Children.Add (child);
-                            }
-                            foreach (var state in element.PDAStates)
-                                cellElt.PDAStates.Add (state);
-                        }
-                    }
-                }
-                ctrlCell = cell;
-            }
-            viableSet.Reverse ();
-            return viableSet;
         }
     }
 
@@ -2929,10 +2719,10 @@ namespace AnglrLangExtension
 
         public Point ConnectorPoint { get; set; }
         public AnglrPDADrawingType DrawingType { get; }
-        public AnglrPDAStateTransitionInfo TransitionInfo { get; }
-        public AnglrPDABaseDrawing (IAnglrLogger logger, AnglrPDAStateTransitionInfo transitionInfo, AnglrPDADrawingType drawingType) : base (logger)
+        public PdaRhsProduction Production { get; }
+        public AnglrPDABaseDrawing (IAnglrLogger logger, PdaRhsProduction production, AnglrPDADrawingType drawingType) : base (logger)
         {
-            TransitionInfo = transitionInfo;
+            Production = production;
             DrawingType = drawingType;
         }
 
@@ -2944,15 +2734,13 @@ namespace AnglrLangExtension
         public int SyntaxRuleNr { get; }
         public int ProductionNr { get; }
         public int StateNr { get; }
-        public AnglrPDASyntaxRuleNameDrawing (IAnglrLogger logger, AnglrPDAStateTransitionInfo transitionInfo) : base (logger, transitionInfo, AnglrPDADrawingType.SyntaxRuleName)
+        public AnglrPDASyntaxRuleNameDrawing (IAnglrLogger logger, PdaRhsProduction production) : base (logger, production, AnglrPDADrawingType.SyntaxRuleName)
         {
-            AnglrGetParserStateProductionData productionData = transitionInfo.Production;
-            AnglrGetParserStateSymbolTokenData ruleName = productionData.ProductionName;
-            Name = ruleName.Name;
-            SyntaxRuleNr = ruleName.Id;
-            ProductionNr = productionData.ProductionNumber;
-            AnglrGetParserStateItemResult stateInfo = transitionInfo.PDAStates [0];
-            StateNr = (stateInfo != null) ? stateInfo.StateNumber : -1;
+            PdaSymbolToken symbolToken = production.SymbolToken;
+            Name = symbolToken.Name;
+            SyntaxRuleNr = symbolToken.Id;
+            ProductionNr = production.ProductionNumber;
+            StateNr = production.StateOfOrigin;
         }
         public override void Draw ()
         {
@@ -3048,24 +2836,22 @@ namespace AnglrLangExtension
 
     public class AnglrPDATerminalSymbolDrawing : AnglrPDABaseDrawing, IAnglrEventHandler
     {
-        public AnglrGetParserStateItemResult StateInfo { get; }
-        public AnglrGetParserStateSymbolTokenData SymbolName { get; }
+        public PdaSymbolToken SymbolName { get; }
         public string Name { get; }
         public int TokenCode { get; }
         public int StateNr { get; }
         public AnglrPDATerminalSymbolDrawing
         (
             IAnglrLogger logger,
-            AnglrPDAStateTransitionInfo transitionInfo,
-            AnglrGetParserStateItemResult stateInfo,
-            AnglrGetParserStateSymbolTokenData symbolName
-        ) : base (logger, transitionInfo, AnglrPDADrawingType.TerminalSymbol)
+            PdaRhsProduction production,
+            PdaSymbolToken symbolName,
+            int stateNr
+        ) : base (logger, production, AnglrPDADrawingType.TerminalSymbol)
         {
-            StateInfo = stateInfo;
             SymbolName = symbolName;
             Name = symbolName.Name;
             TokenCode = symbolName.Id;
-            StateNr = (StateInfo != null) ? StateInfo.StateNumber : -1;
+            StateNr = stateNr;
         }
 
         public override void Draw ()
@@ -3165,24 +2951,22 @@ namespace AnglrLangExtension
 
     public class AnglrPDAConstantSymbolDrawing : AnglrPDABaseDrawing, IAnglrEventHandler
     {
-        public AnglrGetParserStateItemResult StateInfo { get; }
-        public AnglrGetParserStateSymbolTokenData SymbolName { get; }
+        public PdaSymbolToken SymbolName { get; }
         public string Name { get; }
         public int TokenCode { get; }
         public int StateNr { get; }
         public AnglrPDAConstantSymbolDrawing
         (
             IAnglrLogger logger,
-            AnglrPDAStateTransitionInfo transitionInfo,
-            AnglrGetParserStateItemResult stateInfo,
-            AnglrGetParserStateSymbolTokenData symbolName
-        ) : base (logger, transitionInfo, AnglrPDADrawingType.ConstantSymbol)
+            PdaRhsProduction production,
+            PdaSymbolToken symbolName,
+            int stateNr
+        ) : base (logger, production, AnglrPDADrawingType.ConstantSymbol)
         {
-            StateInfo = stateInfo;
             SymbolName = symbolName;
             Name = symbolName.Synonym;
             TokenCode = symbolName.Id;
-            StateNr = (StateInfo != null) ? StateInfo.StateNumber : -1;
+            StateNr = stateNr;
         }
 
         public override void Draw ()
@@ -3282,24 +3066,22 @@ namespace AnglrLangExtension
 
     public class AnglrPDANonTerminalSymbolDrawing : AnglrPDABaseDrawing, IAnglrEventHandler
     {
-        public AnglrGetParserStateItemResult StateInfo { get; }
-        public AnglrGetParserStateSymbolTokenData SymbolName { get; }
+        public PdaSymbolToken SymbolName { get; }
         public string Name { get; }
         public int SyntaxRuleNr { get; }
         public int StateNr { get; }
         public AnglrPDANonTerminalSymbolDrawing
         (
             IAnglrLogger logger,
-            AnglrPDAStateTransitionInfo transitionInfo,
-            AnglrGetParserStateItemResult stateInfo,
-            AnglrGetParserStateSymbolTokenData symbolName
-        ) : base (logger, transitionInfo, AnglrPDADrawingType.NonTerminalSymbol)
+            PdaRhsProduction production,
+            PdaSymbolToken symbolName,
+            int stateNr
+        ) : base (logger, production, AnglrPDADrawingType.NonTerminalSymbol)
         {
-            StateInfo = stateInfo;
             SymbolName = symbolName;
             Name = symbolName.Name;
             SyntaxRuleNr = symbolName.Id;
-            StateNr = (StateInfo != null) ? StateInfo.StateNumber : -1;
+            StateNr = stateNr;
         }
 
         public override void Draw ()
@@ -3402,28 +3184,26 @@ namespace AnglrLangExtension
         public AnglrPDASyntaxRuleNameDrawing RuleName { get; }
         public List<AnglrPDABaseDrawing> ProductionParts { get; }
         public AnglrPDABaseDrawing ExtendedDrawing { get; private set; }
-        public AnglrPDATransitionInfoDrawing (IAnglrLogger logger, AnglrPDAStateTransitionInfo transitionInfo) : base (logger, transitionInfo, AnglrPDADrawingType.PDATransition)
+        public AnglrPDATransitionInfoDrawing (IAnglrLogger logger, PdaRhsProduction production) : base (logger, production, AnglrPDADrawingType.PDATransition)
         {
             ProductionParts = new List<AnglrPDABaseDrawing> ();
-            RuleName = new AnglrPDASyntaxRuleNameDrawing (logger, transitionInfo);
+            RuleName = new AnglrPDASyntaxRuleNameDrawing (logger, production);
             AnglrPDABaseDrawing drawing = null;
             int index = 0;
-            int count = transitionInfo.PDAStates.Count;
-            foreach (var rhsNode in transitionInfo.Production.RhsNodeSet)
+            int count = production.States.Count;
+            foreach (var rhsNode in production.Nodes)
             {
-                AnglrGetParserStateItemResult stateInfo = (index < count) ? transitionInfo.PDAStates [index++] : null;
+                int stateNr = (index < count) ? production.States [index++] : -1;
                 if (rhsNode.Declarator == (int) AnglrClassificationType.TerminalName)
                 {
                     if ((rhsNode.Synonym != null) && (rhsNode.Synonym.Length > 0))
-                        drawing = new AnglrPDAConstantSymbolDrawing (logger, transitionInfo, stateInfo, rhsNode);
+                        drawing = new AnglrPDAConstantSymbolDrawing (logger, production, rhsNode, stateNr);
                     else
-                        drawing = new AnglrPDATerminalSymbolDrawing (logger, transitionInfo, stateInfo, rhsNode);
+                        drawing = new AnglrPDATerminalSymbolDrawing (logger, production, rhsNode, stateNr);
                 }
                 else
-                    drawing = new AnglrPDANonTerminalSymbolDrawing (logger, transitionInfo, stateInfo, rhsNode);
+                    drawing = new AnglrPDANonTerminalSymbolDrawing (logger, production, rhsNode, stateNr);
                 ProductionParts.Add (drawing);
-                if (stateInfo != null)
-                    ExtendedDrawing = drawing;
             }
         }
 
@@ -3537,14 +3317,18 @@ namespace AnglrLangExtension
 
     public class AnglrPDAStateDrawing : AnglrPDABaseDrawing, IAnglrEventHandler
     {
-        public AnglrStateItemResultList StateItemResults { get; }
+        public int [] States { get; }
         public List<AnglrPDATransitionInfoDrawing> TransitionInfoDrawings { get; }
+        public List<PdaRhsProduction> PdaRhsProductions { get; }
+        public List<AnglrDebuggerGetPDAStack> PDAStacks { get; }
         public AnglrPDATransitionInfoDrawing FirstTransitionInfoDrawing { get; private set; }
         public AnglrPDATransitionInfoDrawing LastTransitionInfoDrawing { get; private set; }
 
-        public AnglrPDAStateDrawing (IAnglrLogger logger, AnglrStateItemResultList stateItemResults) : base (logger, null, AnglrPDADrawingType.PDAState)
+        public AnglrPDAStateDrawing (IAnglrLogger logger, int [] states) : base (logger, null, AnglrPDADrawingType.PDAState)
         {
-            StateItemResults = stateItemResults;
+            States = states;
+            PdaRhsProductions = new List<PdaRhsProduction> ();
+            PDAStacks = new List<AnglrDebuggerGetPDAStack> ();
             TransitionInfoDrawings = new List<AnglrPDATransitionInfoDrawing> ();
         }
         public void Add (AnglrPDATransitionInfoDrawing transitionInfoDrawing)
@@ -3557,9 +3341,9 @@ namespace AnglrLangExtension
             AnglrVisualPosition position = new AnglrVisualPosition ();
             double x, y;
 
-            string states = (StateItemResults.Count > 1) ? "states" : "state";
-            foreach (var stateItem in StateItemResults)
-                states += $" {stateItem.StateNumber}";
+            string states = (States.Length > 1) ? "states" : "state";
+            foreach (var stateNr in States)
+                states += $" {stateNr}";
             FormattedText text = new FormattedText
             (
                 states,
@@ -3677,28 +3461,24 @@ namespace AnglrLangExtension
     public class AnglrPDASnapshotDrawing : AnglrPDABaseDrawing, IAnglrEventHandler
     {
         public List<AnglrPDAStateDrawing> PDAStatesDrawings { get; }
-        public AnglrPDASnapshotDrawing (IAnglrLogger logger, AnglrPDASet pdaSet) : base (logger, null, AnglrPDADrawingType.PDASet)
+        public AnglrPDASnapshotDrawing (IAnglrLogger logger, PdaRhsProduction production, AnglrDebuggerGetPDAStack stack) : base (logger, null, AnglrPDADrawingType.PDASet)
         {
-            List<AnglrPDATransitionInfoDrawing> PDASet = new List<AnglrPDATransitionInfoDrawing> ();
-            foreach (var element in pdaSet)
-                if (element.Parent == null)
-                {
-                    element.Traverse
-                    (
-                        (info, data) => PDASet.Add (new AnglrPDATransitionInfoDrawing (logger, info)),
-                        null
-                    );
-                    element.ComputeIndent (0);
-                }
             PDAStatesDrawings = new List<AnglrPDAStateDrawing> ();
-            AnglrStateItemResultList stateItemResults = new AnglrStateItemResultList ();
-            AnglrStateItemResultListComparer comparer = new AnglrStateItemResultListComparer ();
-            AnglrPDAStateDrawing stateSet = null;
-            foreach (var drawing in PDASet)
+            PdaStateListComparer pdaStateListComparer = new PdaStateListComparer ();
+            int [] stateList = new int [0];
+            AnglrPDAStateDrawing stateDrawing = null;
+            while (production != null)
             {
-                if (comparer.Compare (drawing.TransitionInfo.PDAStates, stateItemResults) != 0)
-                    PDAStatesDrawings.Add (stateSet = new AnglrPDAStateDrawing (logger, stateItemResults = drawing.TransitionInfo.PDAStates));
-                stateSet.Add (drawing);
+                int [] states = production.States.ToArray ();
+                if (pdaStateListComparer.Compare (stateList, states) != 0)
+                    PDAStatesDrawings.Add (stateDrawing = new AnglrPDAStateDrawing (logger, stateList = states));
+                stateDrawing.PdaRhsProductions.Add (production);
+                stateDrawing.PDAStacks.Add (stack);
+                stateDrawing.TransitionInfoDrawings.Add (new AnglrPDATransitionInfoDrawing (logger, production));
+
+                if ((production.Children == null) || (production.Children.Count <= 0))
+                    break;
+                production = production.Children [0];
             }
         }
 
@@ -3718,7 +3498,7 @@ namespace AnglrLangExtension
                 position.PushPosition (x, y);
                 foreach (var drawing in PDAStatesDrawings)
                 {
-                    dc.PushTransform (new TranslateTransform (x = drawing.FirstTransitionInfoDrawing.TransitionInfo.Indent * 20 * Margin, y = height));
+                    dc.PushTransform (new TranslateTransform (x = 0, y = height));
                     drawing.Position += position.PushPosition (x, y);
                     dc.DrawDrawing (drawing.Drawing);
                     dc.Pop ();
@@ -3823,11 +3603,11 @@ namespace AnglrLangExtension
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                    Fragment = p__anglr_file_fragment_;
-                    break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
-                    break;
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+                Fragment = p__anglr_file_fragment_;
+                break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+                break;
             }
             return true;
         }
@@ -3836,24 +3616,24 @@ namespace AnglrLangExtension
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                    break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
-                {
-                    try
-                    {
-                        _anglr_file_part_list_ filePartList = p__anglr_file_.m__anglr_file_part_list_;
-                        if (filePartList == null)
-                            break;
-                        ((AppInfo) p__anglr_file_.appInfo) [AppInfoType.Visual] =
-                            AnglrSyntaxRuleDrawingBuilder.DrawAnglrFilePartList (AnglrLogger, filePartList);
-                    }
-                    catch (Exception e)
-                    {
-                        AnglrLogger?.ErrorLine (e, $"Visualization of <anglr file> node {p__anglr_file_.Emit (-1)} failed");
-                    }
-                }
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
                 break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+            {
+                try
+                {
+                    _anglr_file_part_list_ filePartList = p__anglr_file_.m__anglr_file_part_list_;
+                    if (filePartList == null)
+                        break;
+                    ((AppInfo) p__anglr_file_.appInfo) [AppInfoType.Visual] =
+                        AnglrSyntaxRuleDrawingBuilder.DrawAnglrFilePartList (AnglrLogger, filePartList);
+                }
+                catch (Exception e)
+                {
+                    AnglrLogger?.ErrorLine (e, $"Visualization of <anglr file> node {p__anglr_file_.Emit (-1)} failed");
+                }
+            }
+            break;
             }
             return true;
         }
@@ -3862,19 +3642,19 @@ namespace AnglrLangExtension
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                    break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
-                    try
-                    {
-                        ((AppInfo) p__parser_part_.appInfo) [AppInfoType.Visual] =
-                            AnglrSyntaxRuleDrawingBuilder.DrawParserPart (AnglrLogger, p__parser_part_);
-                    }
-                    catch (Exception e)
-                    {
-                        AnglrLogger?.ErrorLine (e, $"Visualization of <anglr syntax rule> node {p__parser_part_.Emit (-1)} failed");
-                    }
-                    break;
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+                break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+                try
+                {
+                    ((AppInfo) p__parser_part_.appInfo) [AppInfoType.Visual] =
+                        AnglrSyntaxRuleDrawingBuilder.DrawParserPart (AnglrLogger, p__parser_part_);
+                }
+                catch (Exception e)
+                {
+                    AnglrLogger?.ErrorLine (e, $"Visualization of <anglr syntax rule> node {p__parser_part_.Emit (-1)} failed");
+                }
+                break;
             }
             return true;
         }
@@ -3883,38 +3663,38 @@ namespace AnglrLangExtension
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                    break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+                break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+            {
+                try
                 {
-                    try
+                    switch (kind)
                     {
-                        switch (kind)
-                        {
-                            case _anglr_syntax_rule_.production_kind.g__anglr_syntax_rule__1:
-                            {
-                                ((AppInfo) p__anglr_syntax_rule_.m__identifier_.appInfo) [AppInfoType.Visual] =
-                                    AnglrSyntaxRuleDrawingBuilder.DrawSyntaxRuleName (AnglrLogger, p__anglr_syntax_rule_.m__identifier_);
-                                ((AppInfo) p__anglr_syntax_rule_.appInfo) [AppInfoType.Visual] =
-                                    AnglrSyntaxRuleDrawingBuilder.DrawSyntaxRule (AnglrLogger, p__anglr_syntax_rule_);
-                            }
-                            break;
-                            case _anglr_syntax_rule_.production_kind.g__anglr_syntax_rule__2:
-                            {
-                                ((AppInfo) p__anglr_syntax_rule_.m__identifier_.appInfo) [AppInfoType.Visual] =
-                                    AnglrSyntaxRuleDrawingBuilder.DrawSyntaxGroupName (AnglrLogger, p__anglr_syntax_rule_.m__identifier_);
-                                ((AppInfo) p__anglr_syntax_rule_.appInfo) [AppInfoType.Visual] =
-                                    AnglrSyntaxRuleDrawingBuilder.DrawSyntaxGroup (AnglrLogger, p__anglr_syntax_rule_);
-                            }
-                            break;
-                        }
+                    case _anglr_syntax_rule_.production_kind.g__anglr_syntax_rule__1:
+                    {
+                        ((AppInfo) p__anglr_syntax_rule_.m__identifier_.appInfo) [AppInfoType.Visual] =
+                            AnglrSyntaxRuleDrawingBuilder.DrawSyntaxRuleName (AnglrLogger, p__anglr_syntax_rule_.m__identifier_);
+                        ((AppInfo) p__anglr_syntax_rule_.appInfo) [AppInfoType.Visual] =
+                            AnglrSyntaxRuleDrawingBuilder.DrawSyntaxRule (AnglrLogger, p__anglr_syntax_rule_);
                     }
-                    catch (Exception e)
+                    break;
+                    case _anglr_syntax_rule_.production_kind.g__anglr_syntax_rule__2:
                     {
-                        AnglrLogger?.ErrorLine (e, $"Visualization of <anglr syntax rule> node {p__anglr_syntax_rule_.Emit (-1)} failed");
+                        ((AppInfo) p__anglr_syntax_rule_.m__identifier_.appInfo) [AppInfoType.Visual] =
+                            AnglrSyntaxRuleDrawingBuilder.DrawSyntaxGroupName (AnglrLogger, p__anglr_syntax_rule_.m__identifier_);
+                        ((AppInfo) p__anglr_syntax_rule_.appInfo) [AppInfoType.Visual] =
+                            AnglrSyntaxRuleDrawingBuilder.DrawSyntaxGroup (AnglrLogger, p__anglr_syntax_rule_);
+                    }
+                    break;
                     }
                 }
-                break;
+                catch (Exception e)
+                {
+                    AnglrLogger?.ErrorLine (e, $"Visualization of <anglr syntax rule> node {p__anglr_syntax_rule_.Emit (-1)} failed");
+                }
+            }
+            break;
             }
             return true;
         }
@@ -3923,19 +3703,19 @@ namespace AnglrLangExtension
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                    break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
-                    try
-                    {
-                        ((AppInfo) p__anglr_nested_rule_.appInfo) [AppInfoType.Visual] =
-                            AnglrSyntaxRuleDrawingBuilder.DrawNestedRule (AnglrLogger, p__anglr_nested_rule_);
-                    }
-                    catch (Exception e)
-                    {
-                        AnglrLogger?.ErrorLine (e, $"Visualization of <anglr nested rule> node {p__anglr_nested_rule_.Emit (-1)} failed");
-                    }
-                    break;
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+                break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+                try
+                {
+                    ((AppInfo) p__anglr_nested_rule_.appInfo) [AppInfoType.Visual] =
+                        AnglrSyntaxRuleDrawingBuilder.DrawNestedRule (AnglrLogger, p__anglr_nested_rule_);
+                }
+                catch (Exception e)
+                {
+                    AnglrLogger?.ErrorLine (e, $"Visualization of <anglr nested rule> node {p__anglr_nested_rule_.Emit (-1)} failed");
+                }
+                break;
             }
             return true;
         }
@@ -3944,12 +3724,12 @@ namespace AnglrLangExtension
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                    break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
-                    ((AppInfo) p__anglr_syntax_production_list_name_.appInfo) [AppInfoType.Visual] =
-                        AnglrSyntaxRuleDrawingBuilder.DrawSyntaxRuleName (AnglrLogger, p__anglr_syntax_production_list_name_.m__identifier_);
-                    break;
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+                break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+                ((AppInfo) p__anglr_syntax_production_list_name_.appInfo) [AppInfoType.Visual] =
+                    AnglrSyntaxRuleDrawingBuilder.DrawSyntaxRuleName (AnglrLogger, p__anglr_syntax_production_list_name_.m__identifier_);
+                break;
 
             }
             return true;
@@ -3959,35 +3739,35 @@ namespace AnglrLangExtension
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                    break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+                break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+            {
+                try
                 {
-                    try
+                    switch (kind)
                     {
-                        switch (kind)
-                        {
-                            case _anglr_syntax_production_.production_kind.g__anglr_syntax_production__1:
-                            {
-                                ((AppInfo) p__anglr_syntax_production_.appInfo) [AppInfoType.Visual] =
-                                    AnglrSyntaxRuleDrawingBuilder.DrawNameList (AnglrLogger, p__anglr_syntax_production_.m__name_list_);
-                            }
-                            break;
-                            case _anglr_syntax_production_.production_kind.g__anglr_syntax_production__2:
-                            {
-                                if (!((AppInfo) p__anglr_syntax_production_.m__empty_.appInfo).TryGetValue (AppInfoType.Visual, out var visual))
-                                    break;
-                                ((AppInfo) p__anglr_syntax_production_.appInfo) [AppInfoType.Visual] = visual;
-                            }
-                            break;
-                        }
+                    case _anglr_syntax_production_.production_kind.g__anglr_syntax_production__1:
+                    {
+                        ((AppInfo) p__anglr_syntax_production_.appInfo) [AppInfoType.Visual] =
+                            AnglrSyntaxRuleDrawingBuilder.DrawNameList (AnglrLogger, p__anglr_syntax_production_.m__name_list_);
                     }
-                    catch (Exception e)
+                    break;
+                    case _anglr_syntax_production_.production_kind.g__anglr_syntax_production__2:
                     {
-                        AnglrLogger?.ErrorLine (e, $"Visualization of <anglr syntax production> node {p__anglr_syntax_production_.Emit (-1)} failed");
+                        if (!((AppInfo) p__anglr_syntax_production_.m__empty_.appInfo).TryGetValue (AppInfoType.Visual, out var visual))
+                            break;
+                        ((AppInfo) p__anglr_syntax_production_.appInfo) [AppInfoType.Visual] = visual;
+                    }
+                    break;
                     }
                 }
-                break;
+                catch (Exception e)
+                {
+                    AnglrLogger?.ErrorLine (e, $"Visualization of <anglr syntax production> node {p__anglr_syntax_production_.Emit (-1)} failed");
+                }
+            }
+            break;
             }
             return true;
         }
@@ -3996,42 +3776,42 @@ namespace AnglrLangExtension
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                    break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
-                    try
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+                break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+                try
+                {
+                    switch (kind)
                     {
-                        switch (kind)
-                        {
-                            case _g_name_.production_kind.g__g_name__1:
-                            {
-                                if (!((AppInfo) p__g_name_.m__name_.appInfo).TryGetValue (AppInfoType.Visual, out var visual))
-                                    break;
-                                ((AppInfo) p__g_name_.appInfo) [AppInfoType.Visual] = visual;
-                            }
-                            break;
-                            case _g_name_.production_kind.g__g_name__2:
-                            {
-                                if (!((AppInfo) p__g_name_.m__anglr_nested_rule_.appInfo).TryGetValue (AppInfoType.Visual, out var visual))
-                                    break;
-                                ((AppInfo) p__g_name_.appInfo) [AppInfoType.Visual] = visual;
-                            }
-                            break;
-                            case _g_name_.production_kind.g__g_name__3:
-                            {
-                                if (!((AppInfo) p__g_name_.m__g_name_.appInfo).TryGetValue (AppInfoType.Visual, out var gnameVisual))
-                                    break;
-                                ((AppInfo) p__g_name_.appInfo) [AppInfoType.Visual] =
-                                    AnglrSyntaxRuleDrawingBuilder.DrawGeneralizedSymbol (AnglrLogger, p__g_name_);
-                            }
-                            break;
-                        }
-                    }
-                    catch (Exception e)
+                    case _g_name_.production_kind.g__g_name__1:
                     {
-                        AnglrLogger?.ErrorLine (e, $"Visualization of <g name> {p__g_name_.Emit (-1)} failed");
+                        if (!((AppInfo) p__g_name_.m__name_.appInfo).TryGetValue (AppInfoType.Visual, out var visual))
+                            break;
+                        ((AppInfo) p__g_name_.appInfo) [AppInfoType.Visual] = visual;
                     }
                     break;
+                    case _g_name_.production_kind.g__g_name__2:
+                    {
+                        if (!((AppInfo) p__g_name_.m__anglr_nested_rule_.appInfo).TryGetValue (AppInfoType.Visual, out var visual))
+                            break;
+                        ((AppInfo) p__g_name_.appInfo) [AppInfoType.Visual] = visual;
+                    }
+                    break;
+                    case _g_name_.production_kind.g__g_name__3:
+                    {
+                        if (!((AppInfo) p__g_name_.m__g_name_.appInfo).TryGetValue (AppInfoType.Visual, out var gnameVisual))
+                            break;
+                        ((AppInfo) p__g_name_.appInfo) [AppInfoType.Visual] =
+                            AnglrSyntaxRuleDrawingBuilder.DrawGeneralizedSymbol (AnglrLogger, p__g_name_);
+                    }
+                    break;
+                    }
+                }
+                catch (Exception e)
+                {
+                    AnglrLogger?.ErrorLine (e, $"Visualization of <g name> {p__g_name_.Emit (-1)} failed");
+                }
+                break;
             }
             return true;
         }
@@ -4040,74 +3820,74 @@ namespace AnglrLangExtension
         {
             switch (reason)
             {
-                case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
-                    break;
-                case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
-                    try
+            case SyntaxTreeCallbackReason.TraversalPrologueCallbackReason:
+                break;
+            case SyntaxTreeCallbackReason.TraversalEpilogueCallbackReason:
+                try
+                {
+                    AnglrRawDrawingVisual visual = null;
+                    switch (kind)
                     {
-                        AnglrRawDrawingVisual visual = null;
-                        switch (kind)
+                    case _name_.production_kind.g__name__1:
+                        break;
+                    case _name_.production_kind.g__name__2:
+                    {
+                        SyntaxTreeToken token = p__name_.m__cstring_;
+
+                        AppInfo appInfo = token.appInfo as AppInfo;
+                        if ((appInfo != null) && appInfo.TryGetValue (AppInfoType.SimpleSymbolToken, out var simpleSymbolToken))
                         {
-                            case _name_.production_kind.g__name__1:
-                                break;
-                            case _name_.production_kind.g__name__2:
+                            SimpleSymbolToken p_SymbolToken = simpleSymbolToken as SimpleSymbolToken;
+                            if (p_SymbolToken != null)
                             {
-                                SyntaxTreeToken token = p__name_.m__cstring_;
-
-                                AppInfo appInfo = token.appInfo as AppInfo;
-                                if ((appInfo != null) && appInfo.TryGetValue (AppInfoType.SimpleSymbolToken, out var simpleSymbolToken))
-                                {
-                                    SimpleSymbolToken p_SymbolToken = simpleSymbolToken as SimpleSymbolToken;
-                                    if (p_SymbolToken != null)
-                                    {
-                                        AnglrLogger?.DebugLine ($"constant symbol name = {p_SymbolToken.Name}");
-                                        visual = AnglrSyntaxRuleDrawingBuilder.DrawRawConstantSymbol (AnglrLogger, p_SymbolToken);
-                                    }
-                                    else
-                                        AnglrLogger?.WarnLine ($"symbol info for {token.text} is null");
-                                }
-                                else
-                                    AnglrLogger?.WarnLine ($"appInfo for {token.text} is null");
+                                AnglrLogger?.DebugLine ($"constant symbol name = {p_SymbolToken.Name}");
+                                visual = AnglrSyntaxRuleDrawingBuilder.DrawRawConstantSymbol (AnglrLogger, p_SymbolToken);
                             }
-                            break;
-                            case _name_.production_kind.g__name__3:
-                            {
-                                SyntaxTreeToken identifier = p__name_.m__identifier_;
-
-                                AppInfo appInfo = identifier.appInfo as AppInfo;
-                                if ((appInfo != null) && appInfo.TryGetValue (AppInfoType.SimpleSymbolToken, out var simpleSymbolToken))
-                                {
-                                    SimpleSymbolToken p_SymbolToken = simpleSymbolToken as SimpleSymbolToken;
-                                    if (p_SymbolToken != null)
-                                    {
-                                        if (p_SymbolToken.Declarator != (uint) AnglrClassificationType.NonTerminalName)
-                                        {
-                                            AnglrLogger?.DebugLine ($"terminal symbol name = {p_SymbolToken.Name}");
-                                            visual = AnglrSyntaxRuleDrawingBuilder.DrawRawTerminalSymbol (AnglrLogger, p_SymbolToken);
-                                        }
-                                        else
-                                        {
-                                            AnglrLogger?.DebugLine ($"non-terminal symbol name = {p_SymbolToken.Name}");
-                                            visual = AnglrSyntaxRuleDrawingBuilder.DrawRawNonTerminalSymbol (AnglrLogger, p_SymbolToken);
-                                        }
-                                    }
-                                    else
-                                        AnglrLogger?.WarnLine ($"symbol info for {identifier.text} is null");
-                                }
-                                else
-                                    AnglrLogger?.WarnLine ($"appInfo for {identifier.text} is null");
-                            }
-                            break;
+                            else
+                                AnglrLogger?.WarnLine ($"symbol info for {token.text} is null");
                         }
-                        if (visual == null)
-                            break;
-                        ((AppInfo) p__name_.appInfo) [AppInfoType.Visual] = visual;
-                    }
-                    catch (Exception e)
-                    {
-                        AnglrLogger?.ErrorLine (e, $"Visualization of <name> node {p__name_.Emit (-1)} failed");
+                        else
+                            AnglrLogger?.WarnLine ($"appInfo for {token.text} is null");
                     }
                     break;
+                    case _name_.production_kind.g__name__3:
+                    {
+                        SyntaxTreeToken identifier = p__name_.m__identifier_;
+
+                        AppInfo appInfo = identifier.appInfo as AppInfo;
+                        if ((appInfo != null) && appInfo.TryGetValue (AppInfoType.SimpleSymbolToken, out var simpleSymbolToken))
+                        {
+                            SimpleSymbolToken p_SymbolToken = simpleSymbolToken as SimpleSymbolToken;
+                            if (p_SymbolToken != null)
+                            {
+                                if (p_SymbolToken.Declarator != (uint) AnglrClassificationType.NonTerminalName)
+                                {
+                                    AnglrLogger?.DebugLine ($"terminal symbol name = {p_SymbolToken.Name}");
+                                    visual = AnglrSyntaxRuleDrawingBuilder.DrawRawTerminalSymbol (AnglrLogger, p_SymbolToken);
+                                }
+                                else
+                                {
+                                    AnglrLogger?.DebugLine ($"non-terminal symbol name = {p_SymbolToken.Name}");
+                                    visual = AnglrSyntaxRuleDrawingBuilder.DrawRawNonTerminalSymbol (AnglrLogger, p_SymbolToken);
+                                }
+                            }
+                            else
+                                AnglrLogger?.WarnLine ($"symbol info for {identifier.text} is null");
+                        }
+                        else
+                            AnglrLogger?.WarnLine ($"appInfo for {identifier.text} is null");
+                    }
+                    break;
+                    }
+                    if (visual == null)
+                        break;
+                    ((AppInfo) p__name_.appInfo) [AppInfoType.Visual] = visual;
+                }
+                catch (Exception e)
+                {
+                    AnglrLogger?.ErrorLine (e, $"Visualization of <name> node {p__name_.Emit (-1)} failed");
+                }
+                break;
             }
             return true;
         }
