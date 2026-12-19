@@ -5,6 +5,7 @@ using EnvDTE;
 using EnvDTE80;
 using Microsoft.VisualStudio;
 using Microsoft.VisualStudio.ComponentModelHost;
+using Microsoft.VisualStudio.Editor;
 using Microsoft.VisualStudio.Shell;
 using Microsoft.VisualStudio.Shell.Interop;
 using Microsoft.VisualStudio.Text;
@@ -12,9 +13,11 @@ using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Operations;
 using Microsoft.VisualStudio.Text.Outlining;
 using Microsoft.VisualStudio.Text.Projection;
+using Microsoft.VisualStudio.TextManager.Interop;
 using Microsoft.VisualStudio.Utilities;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.Composition;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -22,7 +25,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
-using System.ComponentModel.Composition;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using IAsyncServiceProvider = Microsoft.VisualStudio.Shell.IAsyncServiceProvider;
 
@@ -267,6 +269,14 @@ namespace AnglrLangExtension
             foreach (var file in openAnglrFiles)
                 await anglrProjectItemEvent?.Invoke (file, AnglrItemOperation.Get);
         }
+
+        public async Task CreateTextDocumentAsync (string name)
+        {
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync ();
+
+            // Create an unsaved document.
+            dTE.ItemOperations.NewFile (@"General\Text File", name, EnvDTE.Constants.vsViewKindTextView);
+        }
     }
 
     public interface SAnglrLangService
@@ -302,6 +312,7 @@ namespace AnglrLangExtension
         Task GetOpenAnglrFilesAsync ();
         void FindAllDocumentsInSolution (AnglrProjectItemCallback func, string extension);
         void NavigateAnglrFile (string fileName, int lineno, int column);
+        Task CreateTextDocumentAsync (string name);
     }
 
     public class AnglrLogService : SAnglrLogService, IAnglrLogService

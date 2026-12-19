@@ -53,8 +53,8 @@ namespace AnglrLangExtension
 
         internal const string UiContextGuidString = "DACA25B4-E9C8-43EE-8B93-4B249FA99B27";
         private Guid uiContextGuid = new Guid (UiContextGuidString);
-        public IAnglrLogService AnglrLogService {  get; private set; }
-        public IAnglrLogger AnglrLogger {  get; private set; }
+        public IAnglrLogService AnglrLogService { get; private set; }
+        public IAnglrLogger AnglrLogger { get; private set; }
 
         /// <summary>
         /// Create Anglr Language Server Protocol process and connect
@@ -296,45 +296,45 @@ namespace AnglrLangExtension
         {
             switch (methodName)
             {
-                case Methods.TextDocumentDidOpenName:
+            case Methods.TextDocumentDidOpenName:
+            {
+                DidOpenTextDocumentParams param = methodParam.ToObject<DidOpenTextDocumentParams> ();
+                anglrLogger?.InfoLine ($"LSP: anglr document opened: {param.TextDocument.Uri.LocalPath}");
+            }
+            break;
+            case Methods.TextDocumentDidChangeName:
+            {
+                DidChangeTextDocumentParams param = methodParam.ToObject<DidChangeTextDocumentParams> ();
+                anglrLogger?.InfoLine ($"LSP: anglr document changed: {param.TextDocument.Uri.LocalPath}");
+            }
+            break;
+            case Methods.TextDocumentDidSaveName:
+            {
+                DidSaveTextDocumentParams param = methodParam.ToObject<DidSaveTextDocumentParams> ();
+                anglrLogger?.InfoLine ($"LSP: anglr document saved: {param.TextDocument.Uri.LocalPath}");
+            }
+            break;
+            case Methods.TextDocumentDidCloseName:
+            {
+                try
                 {
-                    DidOpenTextDocumentParams param = methodParam.ToObject<DidOpenTextDocumentParams> ();
-                    anglrLogger?.InfoLine ($"LSP: anglr document opened: {param.TextDocument.Uri.LocalPath}");
+                    DidCloseTextDocumentParams param = methodParam.ToObject<DidCloseTextDocumentParams> ();
+                    string fileName = param.TextDocument.Uri.LocalPath;
+                    anglrLogger?.InfoLine ($"LSP: anglr document closed: {fileName}");
+                    await anglrLangService.CloseAnglrFileAsync (fileName);
                 }
-                break;
-                case Methods.TextDocumentDidChangeName:
+                catch (Exception ex)
                 {
-                    DidChangeTextDocumentParams param = methodParam.ToObject<DidChangeTextDocumentParams> ();
-                    anglrLogger?.InfoLine ($"LSP: anglr document changed: {param.TextDocument.Uri.LocalPath}");
+                    anglrLogger?.DebugLine ($"LSP: TextDocumentDidClose throws exception: {ex.Message}");
                 }
-                break;
-                case Methods.TextDocumentDidSaveName:
-                {
-                    DidSaveTextDocumentParams param = methodParam.ToObject<DidSaveTextDocumentParams> ();
-                    anglrLogger?.InfoLine ($"LSP: anglr document saved: {param.TextDocument.Uri.LocalPath}");
-                }
-                break;
-                case Methods.TextDocumentDidCloseName:
-                {
-                    try
-                    {
-                        DidCloseTextDocumentParams param = methodParam.ToObject<DidCloseTextDocumentParams> ();
-                        string fileName = param.TextDocument.Uri.LocalPath;
-                        anglrLogger?.InfoLine ($"LSP: anglr document closed: {fileName}");
-                        await anglrLangService.CloseAnglrFileAsync (fileName);
-                    }
-                    catch (Exception ex)
-                    {
-                        anglrLogger?.DebugLine ($"LSP: TextDocumentDidClose throws exception: {ex.Message}");
-                    }
-                }
-                break;
-                case AnglrMethods.AnglrGetParserMagicNumberName:
-                {
-                    AnglrGetParserMagicNumberResult anglrGetParserMagicNumberResult = methodParam.ToObject<AnglrGetParserMagicNumberResult> ();
-                    anglrLogger?.DebugLine ($"LSP: document magic number: {anglrGetParserMagicNumberResult?.MagicNumber}");
-                }
-                break;
+            }
+            break;
+            case AnglrMethods.AnglrGetParserMagicNumberName:
+            {
+                AnglrGetParserMagicNumberResult anglrGetParserMagicNumberResult = methodParam.ToObject<AnglrGetParserMagicNumberResult> ();
+                anglrLogger?.DebugLine ($"LSP: document magic number: {anglrGetParserMagicNumberResult?.MagicNumber}");
+            }
+            break;
             }
             if (rpc != null)
             {
@@ -371,12 +371,12 @@ namespace AnglrLangExtension
         public AnglrCustomTarget (IAnglrLogger anglrLogger)
         {
             AnglrLogger = anglrLogger ?? new VoidAnglrLogger ();
-        } 
+        }
 
         [JsonRpcMethod (AnglrMethods.AnglrLspLogMessageName)]
         public void AnglrLspLogMessage (JToken arg)
         {
-            AnglrLspLogMessageNotification  notification = arg.ToObject<AnglrLspLogMessageNotification> ();
+            AnglrLspLogMessageNotification notification = arg.ToObject<AnglrLspLogMessageNotification> ();
             AnglrLogger?.InfoLine ($"{AnglrMethods.AnglrLspLogMessageName}: {notification.LogLevel} - {notification.Message}");
         }
     }
@@ -404,28 +404,53 @@ namespace AnglrLangExtension
         }
     }
 
-    class AnglrContentDefinition
+    public static class AnglrContentDefinition
     {
+        public const string AnglrContentTypeDefinitionName = "anglr";
+        public const string AnglrFileExtensionDefinitionName = ".anglr";
+        public const string AnglrDbgContentTypeDefinitionName = "anglr-dbg";
+        public const string AnglrDbgFileExtensionDefinitionName = ".anglrdbg";
+        public const string PdaCellAdornmentLayerName = "PdaCellAdornmentLayer";
+
         [Export]
-        [Name ("anglr")]
+        [Name (AnglrContentTypeDefinitionName)]
         [BaseDefinition (CodeRemoteContentDefinition.CodeRemoteContentTypeName)]
-        internal static ContentTypeDefinition AnglrContentTypeDefinition;
-
-        [Export (typeof (AdornmentLayerDefinition))]
-        [Name ("PdaCellAdornment")]
-        [Order (After = PredefinedAdornmentLayers.Selection, Before = PredefinedAdornmentLayers.Text)]
-        private AdornmentLayerDefinition pdaCellAdornmentLayer;
+        public static ContentTypeDefinition AnglrContentTypeDefinition;
 
         [Export]
-        [Name ("anglr-dbg")]
+        [FileExtension (AnglrFileExtensionDefinitionName)]
+        [ContentType (AnglrContentTypeDefinitionName)]
+        public static FileExtensionToContentTypeDefinition AnglrFileExtensionDefinition;
+
+        [Export]
+        [Name (AnglrDbgContentTypeDefinitionName)]
         [BaseDefinition (CodeRemoteContentDefinition.CodeRemoteContentTypeName)]
         [TextViewRole (PredefinedTextViewRoles.Document)]
         [TextViewRole (PredefinedTextViewRoles.Editable)]
-        internal static ContentTypeDefinition AnglrDbgContentTypeDefinition;
+        public static ContentTypeDefinition AnglrDbgContentTypeDefinition;
 
         [Export]
-        [FileExtension (".anglr")]
-        [ContentType ("anglr")]
-        internal static FileExtensionToContentTypeDefinition AnglrFileExtensionDefinition;
+        [FileExtension (AnglrDbgFileExtensionDefinitionName)]
+        [ContentType (AnglrDbgContentTypeDefinitionName)]
+        public static FileExtensionToContentTypeDefinition AnglrDbgFileExtensionDefinition;
+
+        [Export (typeof (AdornmentLayerDefinition))]
+        [Name (PdaCellAdornmentLayerName)]
+        [Order (After = PredefinedAdornmentLayers.Selection, Before = PredefinedAdornmentLayers.Text)]
+        public static AdornmentLayerDefinition pdaCellAdornmentLayer;
+    }
+
+    [Export (typeof (IWpfTextViewCreationListener))]
+    [ContentType (AnglrContentDefinition.AnglrDbgContentTypeDefinitionName)]
+    [TextViewRole (PredefinedTextViewRoles.Document)]
+    internal sealed class AnglrDbgDocumentViewListener
+        : IWpfTextViewCreationListener
+    {
+        public delegate void OnDocumentCreated (IWpfTextView textView);
+        public static event OnDocumentCreated onDocumentCreated;
+        public void TextViewCreated (IWpfTextView textView)
+        {
+            onDocumentCreated?.Invoke (textView);
+        }
     }
 }

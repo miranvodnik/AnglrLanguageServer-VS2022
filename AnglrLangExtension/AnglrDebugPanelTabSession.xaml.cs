@@ -132,7 +132,7 @@ namespace AnglrLangExtension
             AnglrLangService = anglrLangService;
             Logger = AnglrLangService?.AnglrLogger;
             SourceView = view;
-            layer = SourceView.GetAdornmentLayer ("PdaCellAdornment");
+            layer = SourceView.GetAdornmentLayer (AnglrContentDefinition.PdaCellAdornmentLayerName);
 
             brush = new SolidColorBrush (Color.FromArgb (0x20, 0x00, 0x00, 0xff));
             brush.Freeze ();
@@ -628,14 +628,6 @@ namespace AnglrLangExtension
     /// </summary>
     public partial class AnglrDebugPanelTabSession : UserControl, IAnglrClientSideDebugger
     {
-        public static readonly string [] PredefinedViewRoles = new string []
-        {
-                PredefinedTextViewRoles.Document,
-                PredefinedTextViewRoles.Structured,
-                PredefinedTextViewRoles.Interactive,
-                PredefinedTextViewRoles.Analyzable,
-                PredefinedTextViewRoles.Zoomable
-        };
         public int MagicNumber { get; private set; }
         public AnglrLangDictionaryItem DictionaryItem { get; private set; }
         public JsonRpc Rpc { get; set; }
@@ -647,15 +639,13 @@ namespace AnglrLangExtension
         private SemaphoreSlim Semaphore { get; }
         private TabItemsSet tabItems;
         private AdornmentItems adornmentItems;
-        private ITextBuffer TextBuffer { get; }
-        private IProjectionBuffer ProjectionBuffer { get; }
-        private IWpfTextView WpfTextView { get; }
-        private IWpfTextViewHost WpfTextViewHost { get; }
-        private UIElement UIElement { get; }
-        private IEditorOperations EditorOperations { get; }
+        private ITextBuffer TextBuffer { get; set; }
+        private IWpfTextView WpfTextView { get; set; }
+        private IWpfTextViewHost WpfTextViewHost { get; set; }
+        private UIElement UIElement { get; set; }
         private bool AutoScroll { get; }
 
-        private readonly IAdornmentLayer layer;
+        private IAdornmentLayer layer;
         private readonly Brush brush;
         private readonly Pen pen;
         public event EventHandler SnapshotChanged;
@@ -670,56 +660,35 @@ namespace AnglrLangExtension
 
             Logger?.InfoLine ($"AnglrDebugPanelSession created ");
 
+            AnglrDbgDocumentViewListener.onDocumentCreated += (textView) =>
+            {
+                Logger?.InfoLine ($"*** OPENED ANGLR DBG FILE ***");
+
+                WpfTextView = textView;
+                TextBuffer = WpfTextView.TextBuffer;
+                var anglrDbgContentType = anglrLangService.ContentTypeRegistryService.GetContentType (AnglrContentDefinition.AnglrDbgContentTypeDefinitionName);
+                TextBuffer.ChangeContentType (anglrDbgContentType, null);
+                TextBuffer.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
+
+                WpfTextView.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
+                WpfTextView.LayoutChanged += WpfTextView_LayoutChanged;
+
+                WpfTextView.Options.SetOptionValue (DefaultTextViewOptions.ViewProhibitUserInputId, true);
+                WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.LineNumberMarginId, true);
+                WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.OutliningMarginId, false);
+
+                this.layer = WpfTextView.GetAdornmentLayer (AnglrContentDefinition.PdaCellAdornmentLayerName);
+            };
+            _ = anglrLangService.CreateTextDocumentAsync ($"file{AnglrContentDefinition.AnglrDbgFileExtensionDefinitionName}");
+
             Semaphore = new SemaphoreSlim (1);
             tabItems = new TabItemsSet ();
             adornmentItems = new AdornmentItems ();
-
-            var anglrDbgContentType = anglrLangService.ContentTypeRegistryService.GetContentType ("anglr-dbg");
-
-            if (anglrDbgContentType != null)
-                Logger?.InfoLine ($"anglr-dbg content type loaded");
-            else
-                Logger?.InfoLine ($"anglr-dbg content type not loaded");
-
-            if (anglrDbgContentType != null)
-                TextBuffer = anglrLangService?.TextBufferFactoryService?.CreateTextBuffer (anglrDbgContentType);
-            else
-                TextBuffer = anglrLangService?.TextBufferFactoryService?.CreateTextBuffer ();
-
-            TextBuffer.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
 
             foreach (var role in anglrLangService?.TextEditorFactoryService?.DefaultRoles)
             {
                 Logger?.InfoLine ($"default role: {role}");
             }
-
-            ITextSnapshot snapshot = TextBuffer.CurrentSnapshot;
-            var whole = new SnapshotSpan (snapshot, 0, snapshot.Length);
-            var span = snapshot.CreateTrackingSpan (whole, SpanTrackingMode.EdgeInclusive);
-            ProjectionBuffer = anglrLangService?.ProjectionBufferFactoryService.CreateProjectionBuffer
-            (
-                null,
-                new List<Object> { span },
-                ProjectionBufferOptions.None,
-                TextBuffer.ContentType
-            );
-
-            var roles = anglrLangService?.TextEditorFactoryService?.CreateTextViewRoleSet (PredefinedViewRoles);
-
-            WpfTextView = anglrLangService?.TextEditorFactoryService?.CreateTextView (ProjectionBuffer, roles);
-            WpfTextView.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
-            WpfTextView.LayoutChanged += WpfTextView_LayoutChanged;
-            WpfTextViewHost = anglrLangService?.TextEditorFactoryService?.CreateTextViewHost (WpfTextView, true);
-            UIElement = WpfTextViewHost.HostControl;
-            pdaSnapshotText.Children.Add (UIElement);
-
-            WpfTextView.Options.SetOptionValue (DefaultTextViewOptions.ViewProhibitUserInputId, false);
-            WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.LineNumberMarginId, true);
-            WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.OutliningMarginId, false);
-
-            this.layer = WpfTextView.GetAdornmentLayer ("PdaCellAdornment");
-
-            EditorOperations = anglrLangService?.EditorOperationsFactoryService.GetEditorOperations (WpfTextView);
 
             this.brush = new SolidColorBrush (Color.FromArgb (0x20, 0x00, 0x00, 0xff));
             this.brush.Freeze ();
@@ -1034,7 +1003,7 @@ namespace AnglrLangExtension
                     else
                     {
                         viewerTab = tabItem.Content as AnglrPDASnapshotViewerTab;
-                        viewerTab.Refresh (stack, false);
+                        viewerTab.Refresh (stack, true);
                     }
                     newTabItems [stack.PDAStackId] = tabItem;
 
@@ -1181,15 +1150,9 @@ namespace AnglrLangExtension
                 edit.Apply ();
             }
 
-            ITextSnapshot snapshot = TextBuffer.CurrentSnapshot;
-            var whole = new SnapshotSpan (snapshot, 0, snapshot.Length);
-            var span = snapshot.CreateTrackingSpan (whole, SpanTrackingMode.EdgeInclusive);
-
-            ProjectionBuffer.ReplaceSpans (0, 1, new List<Object> { span }, EditOptions.None, null);
-
             if (AutoScroll)
             {
-                var point = new SnapshotPoint (ProjectionBuffer.CurrentSnapshot, ProjectionBuffer.CurrentSnapshot.Length);
+                var point = new SnapshotPoint (TextBuffer.CurrentSnapshot, TextBuffer.CurrentSnapshot.Length);
                 WpfTextView.Caret.MoveTo (point);
                 WpfTextView.DisplayTextLineContainingBufferPosition (point, 0.0, ViewRelativePosition.Bottom);
             }
