@@ -13,6 +13,7 @@ namespace AnglrLibrary
 		{
 			(m_rhsProductionNode = p_rhsProductionNode).Used = true;
 			m_followSet = new TokenSet ();
+			RecursionCounter = 0;
 		}
 
         internal void Dispose ()
@@ -20,6 +21,7 @@ namespace AnglrLibrary
 			m_followSet.Dispose ();
 		}
 
+		public int RecursionCounter { get; set; }
         public	RhsProductionNode rhsProductionNode { get { return m_rhsProductionNode; } }
         public	TokenSet getFollowSet { get { return m_followSet; } }
         internal bool unionFollowSet (TokenSet p_tokset) { return m_followSet.makeUnion (p_tokset); }

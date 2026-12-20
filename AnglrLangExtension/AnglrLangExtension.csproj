@@ -71,6 +71,7 @@
     <Compile Include="AnglrEditorClassifierClassificationDefinition.cs" />
     <Compile Include="AnglrEditorClassifierFormat.cs" />
     <Compile Include="AnglrEditorClassifierProvider.cs" />
+    <Compile Include="AnglrFilesManagement.cs" />
     <Compile Include="AnglrLangService.cs" />
     <Compile Include="AnglrLangWindow.cs" />
     <Compile Include="AnglrLangWindowCommand.cs" />

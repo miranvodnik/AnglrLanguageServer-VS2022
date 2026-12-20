@@ -142,6 +142,7 @@ namespace AnglrDebuggerJsonRpcMessages
     [DataContract]
     public class AnglrDebuggerDbgBreakPointHitRequest : AnglrDebuggerBaseMessage
     {
+        [DataMember (Name = "connect")] public bool Connect {  get; set; }
     }
 
     [Obfuscation (Exclude = true)]

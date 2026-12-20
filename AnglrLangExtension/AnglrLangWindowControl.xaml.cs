@@ -77,6 +77,8 @@ namespace AnglrLangExtension
 
     public class AnglrLangDictionaryItem
     {
+        public int MagicNr { get; set; }
+        public string Name { get; set; }
         public AnglrLangItem LangItem { get; set; }
         public AnglrStateItem StateItem { get; set; }
         public AnglrGetParserSyntaxRulesResult SyntaxRulesInfo { get; set; }
@@ -388,19 +390,19 @@ namespace AnglrLangExtension
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync ();
             switch (operation)
             {
-                case AnglrItemOperation.None:
-                    break;
-                case AnglrItemOperation.Get:
-                    AddAnglrItem (fileName);
-                    break;
-                case AnglrItemOperation.Add:
-                    AddAnglrItem (fileName);
-                    break;
-                case AnglrItemOperation.Remove:
-                    RemoveSyntaxTreeElement (fileName, $"{(int) ProductionID.__anglr_file__ID}-1");
-                    RemoveParserStatesElement (fileName, $"{(int) ProductionID.__anglr_file__ID}-1");
-                    RemoveDebugPanelElement (fileName, $"{(int) ProductionID.__anglr_file__ID}-1");
-                    break;
+            case AnglrItemOperation.None:
+                break;
+            case AnglrItemOperation.Get:
+                AddAnglrItem (fileName);
+                break;
+            case AnglrItemOperation.Add:
+                AddAnglrItem (fileName);
+                break;
+            case AnglrItemOperation.Remove:
+                RemoveSyntaxTreeElement (fileName, $"{(int) ProductionID.__anglr_file__ID}-1");
+                RemoveParserStatesElement (fileName, $"{(int) ProductionID.__anglr_file__ID}-1");
+                RemoveDebugPanelElement (fileName, $"{(int) ProductionID.__anglr_file__ID}-1");
+                break;
             }
         }
 
@@ -464,6 +466,8 @@ namespace AnglrLangExtension
                         _magicNr,
                         new AnglrLangDictionaryItem ()
                         {
+                            MagicNr = _magicNr,
+                            Name = name,
                             LangItem = anglrLangItem,
                             StateItem = anglrStateItem,
                             SyntaxRulesInfo = anglrGetParserSyntaxRulesResult,
@@ -671,148 +675,148 @@ namespace AnglrLangExtension
                 AnglrDetailsWindow window = null;
                 switch ((ProductionID) anglrLangItem.Specie)
                 {
-                    case ProductionID.__anglr_file_fragment__ID:
-                        break;
-                    case ProductionID.__attribute_list__ID:
-                        break;
-                    case ProductionID.__attribute__ID:
-                        break;
-                    case ProductionID.__name_value_list__ID:
-                        break;
-                    case ProductionID.__name_value_pair__ID:
-                        break;
-                    case ProductionID.__anglr_file__ID:
-                        break;
-                    case ProductionID.__anglr_file_part_list__ID:
-                        break;
-                    case ProductionID.__anglr_file_part__ID:
-                        break;
-                    case ProductionID.__general_part__ID:
-                        break;
-                    case ProductionID.__declaration_part__ID:
-                        break;
-                    case ProductionID.__anglr_definition_list__ID:
-                        break;
-                    case ProductionID.__anglr_definition_with_attribute__ID:
-                        break;
-                    case ProductionID.__anglr_definition__ID:
-                        break;
-                    case ProductionID.__single_terminal_definition__ID:
-                        break;
-                    case ProductionID.__single_regex_definition__ID:
-                        break;
-                    case ProductionID.__block_of_terminal_definitions__ID:
-                        break;
-                    case ProductionID.__block_of_regex_definitions__ID:
-                        break;
-                    case ProductionID.__terminal_definition__ID:
-                        break;
-                    case ProductionID.__regex_definition__ID:
-                        break;
-                    case ProductionID.__block_terminal_definitions__ID:
-                        break;
-                    case ProductionID.__block_terminal_definition__ID:
-                        break;
-                    case ProductionID.__block_regex_definitions__ID:
-                        break;
-                    case ProductionID.__block_regex_definition__ID:
-                        break;
-                    case ProductionID.__scanner_part__ID:
-                        break;
-                    case ProductionID.__regular_expression_list__ID:
-                        break;
-                    case ProductionID.__regular_expression_usage__ID:
-                        break;
-                    case ProductionID.__actions__ID:
-                        break;
-                    case ProductionID.__action__ID:
-                        break;
-                    case ProductionID.__skip_action__ID:
-                        break;
-                    case ProductionID.__terminal_action__ID:
-                        break;
-                    case ProductionID.__event_action__ID:
-                        break;
-                    case ProductionID.__push_action__ID:
-                        break;
-                    case ProductionID.__pop_action__ID:
-                        break;
-                    case ProductionID.__lexer_part__ID:
-                        break;
-                    case ProductionID.__parser_part__ID:
-                        break;
-                    case ProductionID.__anglr_syntax_rule_list__ID:
-                        break;
-                    case ProductionID.__anglr_syntax_rule__ID:
-                    case ProductionID.__anglr_nested_rule__ID:
-                    {
-                        userControl = new AnglrSyntaxRuleDetailsWindow (package, anglrLangService, anglrLangItem);
-                    }
+                case ProductionID.__anglr_file_fragment__ID:
                     break;
-                    case ProductionID.__anglr_syntax_production_list_name__ID:
-                        break;
-                    case ProductionID.__anglr_syntax_production_list__ID:
-                        break;
-                    case ProductionID.__anglr_syntax_production__ID:
-                        break;
-                    case ProductionID.__production_name__ID:
-                        break;
-                    case ProductionID.__priority_assoc_specification__ID:
-                        break;
-                    case ProductionID.__priority_specification__ID:
-                        break;
-                    case ProductionID.__associativity_specification__ID:
-                        break;
-                    case ProductionID.__name_list__ID:
-                        break;
-                    case ProductionID.__marker_list__ID:
-                        break;
-                    case ProductionID.__marker__ID:
-                        break;
-                    case ProductionID.__g_name__ID:
-                        break;
-                    case ProductionID.__name__ID:
-                        break;
-                    case ProductionID.__cardinality_delimiter__ID:
-                        break;
-                    case ProductionID.__cardinality__ID:
-                        break;
-                    case ProductionID.__delimiter__ID:
-                        break;
-                    case ProductionID.__attribute_list_optional__ID:
-                        break;
-                    case ProductionID.__name_value_list_optional__ID:
-                        break;
-                    case ProductionID.__anglr_file_part_list_optional__ID:
-                        break;
-                    case ProductionID.__anglr_definition_list_optional__ID:
-                        break;
-                    case ProductionID.__block_terminal_definitions_optional__ID:
-                        break;
-                    case ProductionID.__block_regex_definitions_optional__ID:
-                        break;
-                    case ProductionID.__regular_expression_list_optional__ID:
-                        break;
-                    case ProductionID.__actions_optional__ID:
-                        break;
-                    case ProductionID.__anglr_syntax_rule_list_optional__ID:
-                        break;
-                    case ProductionID.__anglr_syntax_production_list_name_optional__ID:
-                        break;
-                    case ProductionID.__production_name_optional__ID:
-                        break;
-                    case ProductionID.__priority_assoc_specification_optional__ID:
-                        break;
-                    case ProductionID.__marker_list_optional__ID:
-                        break;
-                    case ProductionID.__delimiter_optional__ID:
-                        break;
-                    case ProductionID.__cstring_optional__ID:
-                        break;
-                    case ProductionID.__number_optional__ID:
-                        break;
-                    default:
-                        break;
+                case ProductionID.__attribute_list__ID:
+                    break;
+                case ProductionID.__attribute__ID:
+                    break;
+                case ProductionID.__name_value_list__ID:
+                    break;
+                case ProductionID.__name_value_pair__ID:
+                    break;
+                case ProductionID.__anglr_file__ID:
+                    break;
+                case ProductionID.__anglr_file_part_list__ID:
+                    break;
+                case ProductionID.__anglr_file_part__ID:
+                    break;
+                case ProductionID.__general_part__ID:
+                    break;
+                case ProductionID.__declaration_part__ID:
+                    break;
+                case ProductionID.__anglr_definition_list__ID:
+                    break;
+                case ProductionID.__anglr_definition_with_attribute__ID:
+                    break;
+                case ProductionID.__anglr_definition__ID:
+                    break;
+                case ProductionID.__single_terminal_definition__ID:
+                    break;
+                case ProductionID.__single_regex_definition__ID:
+                    break;
+                case ProductionID.__block_of_terminal_definitions__ID:
+                    break;
+                case ProductionID.__block_of_regex_definitions__ID:
+                    break;
+                case ProductionID.__terminal_definition__ID:
+                    break;
+                case ProductionID.__regex_definition__ID:
+                    break;
+                case ProductionID.__block_terminal_definitions__ID:
+                    break;
+                case ProductionID.__block_terminal_definition__ID:
+                    break;
+                case ProductionID.__block_regex_definitions__ID:
+                    break;
+                case ProductionID.__block_regex_definition__ID:
+                    break;
+                case ProductionID.__scanner_part__ID:
+                    break;
+                case ProductionID.__regular_expression_list__ID:
+                    break;
+                case ProductionID.__regular_expression_usage__ID:
+                    break;
+                case ProductionID.__actions__ID:
+                    break;
+                case ProductionID.__action__ID:
+                    break;
+                case ProductionID.__skip_action__ID:
+                    break;
+                case ProductionID.__terminal_action__ID:
+                    break;
+                case ProductionID.__event_action__ID:
+                    break;
+                case ProductionID.__push_action__ID:
+                    break;
+                case ProductionID.__pop_action__ID:
+                    break;
+                case ProductionID.__lexer_part__ID:
+                    break;
+                case ProductionID.__parser_part__ID:
+                    break;
+                case ProductionID.__anglr_syntax_rule_list__ID:
+                    break;
+                case ProductionID.__anglr_syntax_rule__ID:
+                case ProductionID.__anglr_nested_rule__ID:
+                {
+                    userControl = new AnglrSyntaxRuleDetailsWindow (package, anglrLangService, anglrLangItem);
+                }
+                break;
+                case ProductionID.__anglr_syntax_production_list_name__ID:
+                    break;
+                case ProductionID.__anglr_syntax_production_list__ID:
+                    break;
+                case ProductionID.__anglr_syntax_production__ID:
+                    break;
+                case ProductionID.__production_name__ID:
+                    break;
+                case ProductionID.__priority_assoc_specification__ID:
+                    break;
+                case ProductionID.__priority_specification__ID:
+                    break;
+                case ProductionID.__associativity_specification__ID:
+                    break;
+                case ProductionID.__name_list__ID:
+                    break;
+                case ProductionID.__marker_list__ID:
+                    break;
+                case ProductionID.__marker__ID:
+                    break;
+                case ProductionID.__g_name__ID:
+                    break;
+                case ProductionID.__name__ID:
+                    break;
+                case ProductionID.__cardinality_delimiter__ID:
+                    break;
+                case ProductionID.__cardinality__ID:
+                    break;
+                case ProductionID.__delimiter__ID:
+                    break;
+                case ProductionID.__attribute_list_optional__ID:
+                    break;
+                case ProductionID.__name_value_list_optional__ID:
+                    break;
+                case ProductionID.__anglr_file_part_list_optional__ID:
+                    break;
+                case ProductionID.__anglr_definition_list_optional__ID:
+                    break;
+                case ProductionID.__block_terminal_definitions_optional__ID:
+                    break;
+                case ProductionID.__block_regex_definitions_optional__ID:
+                    break;
+                case ProductionID.__regular_expression_list_optional__ID:
+                    break;
+                case ProductionID.__actions_optional__ID:
+                    break;
+                case ProductionID.__anglr_syntax_rule_list_optional__ID:
+                    break;
+                case ProductionID.__anglr_syntax_production_list_name_optional__ID:
+                    break;
+                case ProductionID.__production_name_optional__ID:
+                    break;
+                case ProductionID.__priority_assoc_specification_optional__ID:
+                    break;
+                case ProductionID.__marker_list_optional__ID:
+                    break;
+                case ProductionID.__delimiter_optional__ID:
+                    break;
+                case ProductionID.__cstring_optional__ID:
+                    break;
+                case ProductionID.__number_optional__ID:
+                    break;
+                default:
+                    break;
                 }
                 if (userControl == null)
                     return;
@@ -1600,21 +1604,21 @@ namespace AnglrLangExtension
 
             switch (conflicts)
             {
-                case 0:
-                    ImagePath = "Resources/NN.png";
-                    break;
-                case 1:
-                    ImagePath = "Resources/CN.png";
-                    break;
-                case 2:
-                    ImagePath = "Resources/NC.png";
-                    break;
-                case 3:
-                    ImagePath = "Resources/CC.png";
-                    break;
-                default:
-                    ImagePath = "Resources/NN.png";
-                    break;
+            case 0:
+                ImagePath = "Resources/NN.png";
+                break;
+            case 1:
+                ImagePath = "Resources/CN.png";
+                break;
+            case 2:
+                ImagePath = "Resources/NC.png";
+                break;
+            case 3:
+                ImagePath = "Resources/CC.png";
+                break;
+            default:
+                ImagePath = "Resources/NN.png";
+                break;
             }
 
             anglrStateItems = new ObservableCollection<AnglrStateItem> ();

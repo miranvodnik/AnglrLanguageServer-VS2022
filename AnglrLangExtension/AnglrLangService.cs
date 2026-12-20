@@ -269,14 +269,6 @@ namespace AnglrLangExtension
             foreach (var file in openAnglrFiles)
                 await anglrProjectItemEvent?.Invoke (file, AnglrItemOperation.Get);
         }
-
-        public async Task CreateTextDocumentAsync (string name)
-        {
-            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync ();
-
-            // Create an unsaved document.
-            dTE.ItemOperations.NewFile (@"General\Text File", name, EnvDTE.Constants.vsViewKindTextView);
-        }
     }
 
     public interface SAnglrLangService
@@ -312,7 +304,6 @@ namespace AnglrLangExtension
         Task GetOpenAnglrFilesAsync ();
         void FindAllDocumentsInSolution (AnglrProjectItemCallback func, string extension);
         void NavigateAnglrFile (string fileName, int lineno, int column);
-        Task CreateTextDocumentAsync (string name);
     }
 
     public class AnglrLogService : SAnglrLogService, IAnglrLogService

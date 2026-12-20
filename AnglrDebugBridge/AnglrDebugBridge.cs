@@ -167,6 +167,7 @@ namespace AnglrDebuggerBridge
         private bool DetailedNotifications { get; }
         private bool SingleStepBreakPoint { get; set; }
         private bool BreakBreakPoint { get; set; }
+        private bool ConnectBreakPoint { get; set; }
         private SemaphoreSlim Semaphore { get; }
         private int SequenceCount;
         private AnglrSyntaxTreeHelper AnglrSyntaxTreeHelper;
@@ -190,6 +191,7 @@ namespace AnglrDebuggerBridge
             DetailedNotifications = false;
             SingleStepBreakPoint = false;
             BreakBreakPoint = false;
+            ConnectBreakPoint = true;
             AnglrSyntaxTreeHelper = new AnglrSyntaxTreeHelper ();
 
             AnglrBreakPointDBChunk = new AnglrBreakPointDBChunk ();
@@ -363,11 +365,12 @@ namespace AnglrDebuggerBridge
 
         private bool CheckBreakPoint ()
         {
+            bool connect = ConnectBreakPoint;
             bool check = false;
             lock (LockingObject)
             {
-                check = SingleStepBreakPoint || BreakBreakPoint;
-                SingleStepBreakPoint = BreakBreakPoint = false;
+                check = SingleStepBreakPoint || BreakBreakPoint || ConnectBreakPoint;
+                SingleStepBreakPoint = BreakBreakPoint = ConnectBreakPoint = false;
             }
             if (check)
             {
@@ -379,7 +382,8 @@ namespace AnglrDebuggerBridge
                         AnglrDebuggerJsonRpcMessageNames.DbgBreakPointHitMessageName,
                         new AnglrDebuggerDbgBreakPointHitRequest ()
                         {
-                            SequenceNr = ++SequenceCount
+                            SequenceNr = ++SequenceCount,
+                            Connect = connect
                         }
                     );
                 }
@@ -458,8 +462,6 @@ namespace AnglrDebuggerBridge
             try
             {
                 outWriter?.WriteLine ($"start parser");
-                BreakBreakPoint = true;
-                CheckBreakPoint ();
 
                 Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: client connection request task created");
                 AnglrDebuggerConnectResponse anglrDebuggerConnectResponse = Rpc.InvokeAsync<AnglrDebuggerConnectResponse>
@@ -473,6 +475,7 @@ namespace AnglrDebuggerBridge
                         Info = info
                     }
                 ).Result;
+
                 Log (AnglrLogLevel.Info, $"<AnglrDebuggerServerBridge>: client connection response received");
                 if (anglrDebuggerConnectResponse == null)
                 {
@@ -480,10 +483,12 @@ namespace AnglrDebuggerBridge
                     AnglrDebuggerClientStream.Dispose ();
                     return;
                 }
-                if (anglrDebuggerConnectResponse.BreakPointDB == null)
-                    return;
-                Log (AnglrLogLevel.Info, $"BreakPointDB = {anglrDebuggerConnectResponse.BreakPointDB}");
-                AnglrBreakPointDBChunk?.ApplyChanges (JsonConvert.DeserializeObject<AnglrBreakPointDBChunk> (anglrDebuggerConnectResponse.BreakPointDB));
+                if (anglrDebuggerConnectResponse.BreakPointDB != null)
+                {
+                    Log (AnglrLogLevel.Info, $"BreakPointDB = {anglrDebuggerConnectResponse.BreakPointDB}");
+                    AnglrBreakPointDBChunk?.ApplyChanges (JsonConvert.DeserializeObject<AnglrBreakPointDBChunk> (anglrDebuggerConnectResponse.BreakPointDB));
+                }
+                CheckBreakPoint ();
             }
             catch (Exception e)
             {

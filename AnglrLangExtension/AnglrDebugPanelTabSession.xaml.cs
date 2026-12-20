@@ -632,6 +632,8 @@ namespace AnglrLangExtension
         public AnglrLangDictionaryItem DictionaryItem { get; private set; }
         public JsonRpc Rpc { get; set; }
 
+        public string FileName { get; }
+        public string DbgFileName { get; private set; }
         public IAnglrLogger Logger { get; private set; }
 
         private IAnglrLangService anglrLangService;
@@ -651,35 +653,16 @@ namespace AnglrLangExtension
         public event EventHandler SnapshotChanged;
         public AnglrDebuggerGetPDASnapshotResponse GetPDASnapshotResponse { get; private set; }
 
-        public AnglrDebugPanelTabSession (IAnglrLangService anglrLangService)
+        public AnglrDebugPanelTabSession (IAnglrLangService anglrLangService, string fileName)
         {
             InitializeComponent ();
 
             this.anglrLangService = anglrLangService;
             Logger = anglrLangService?.AnglrLogger ?? new VoidAnglrLogger ();
+            FileName = fileName;
+            AnglrDbgDocumentViewListener.onDocumentCreated += AnglrDbgDocumentViewListener_onDocumentCreated;
 
             Logger?.InfoLine ($"AnglrDebugPanelSession created ");
-
-            AnglrDbgDocumentViewListener.onDocumentCreated += (textView) =>
-            {
-                Logger?.InfoLine ($"*** OPENED ANGLR DBG FILE ***");
-
-                WpfTextView = textView;
-                TextBuffer = WpfTextView.TextBuffer;
-                var anglrDbgContentType = anglrLangService.ContentTypeRegistryService.GetContentType (AnglrContentDefinition.AnglrDbgContentTypeDefinitionName);
-                TextBuffer.ChangeContentType (anglrDbgContentType, null);
-                TextBuffer.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
-
-                WpfTextView.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
-                WpfTextView.LayoutChanged += WpfTextView_LayoutChanged;
-
-                WpfTextView.Options.SetOptionValue (DefaultTextViewOptions.ViewProhibitUserInputId, true);
-                WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.LineNumberMarginId, true);
-                WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.OutliningMarginId, false);
-
-                this.layer = WpfTextView.GetAdornmentLayer (AnglrContentDefinition.PdaCellAdornmentLayerName);
-            };
-            _ = anglrLangService.CreateTextDocumentAsync ($"file{AnglrContentDefinition.AnglrDbgFileExtensionDefinitionName}");
 
             Semaphore = new SemaphoreSlim (1);
             tabItems = new TabItemsSet ();
@@ -699,51 +682,70 @@ namespace AnglrLangExtension
             this.pen.Freeze ();
 
             AutoScroll = true;
+        }
 
-            CreateElisionBuffer (anglrLangService);
+        private void AnglrDbgDocumentViewListener_onDocumentCreated (IWpfTextView textView)
+        {
+            AnglrDbgDocumentViewListener.onDocumentCreated -= AnglrDbgDocumentViewListener_onDocumentCreated;
+
+            Logger?.InfoLine ($"*** OPENED ANGLR DBG FILE ***");
+
+            WpfTextView = textView;
+            TextBuffer = WpfTextView.TextBuffer;
+            var anglrDbgContentType = anglrLangService.ContentTypeRegistryService.GetContentType (AnglrContentDefinition.AnglrDbgContentTypeDefinitionName);
+            TextBuffer.ChangeContentType (anglrDbgContentType, null);
+            TextBuffer.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
+
+            WpfTextView.Properties.AddProperty ("AnglrDebugPanelTabSession", this);
+            WpfTextView.LayoutChanged += WpfTextView_LayoutChanged;
+
+            WpfTextView.Options.SetOptionValue (DefaultTextViewOptions.ViewProhibitUserInputId, true);
+            WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.LineNumberMarginId, true);
+            WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.OutliningMarginId, false);
+
+            layer = WpfTextView.GetAdornmentLayer (AnglrContentDefinition.PdaCellAdornmentLayerName);
+
+            if (false) CreateElisionBuffer (anglrLangService);
         }
 
         private void CreateElisionBuffer (IAnglrLangService anglrLangService)
         {
             var projectionBufferFactoryService = anglrLangService?.ProjectionBufferFactoryService;
-            if (projectionBufferFactoryService != null)
+            if (projectionBufferFactoryService == null)
             {
-                Logger?.InfoLine ($"projection buffer factory created");
-                if (true)
+                Logger?.InfoLine ($"projection buffer factory not created");
+                return;
+            }
+            Logger?.InfoLine ($"projection buffer factory created");
+            ITextSnapshot snapshot = TextBuffer.CurrentSnapshot;
+            var whole = new SnapshotSpan (snapshot, 0, snapshot.Length);
+            IElisionBuffer elisionBuffer = projectionBufferFactoryService?.CreateElisionBuffer
+            (
+                null,
+                new NormalizedSnapshotSpanCollection (whole),
+                ElisionBufferOptions.FillInMappingMode
+            );
+            SnapshotSpan snapshotSpan = new SnapshotSpan (TextBuffer.CurrentSnapshot, 0, TextBuffer.CurrentSnapshot.Length);
+            IProjectionBuffer projectionBuffer = projectionBufferFactoryService?.CreateProjectionBuffer
+            (
+                null,
+                new List<Object> { TextBuffer.CurrentSnapshot.CreateTrackingSpan (whole, SpanTrackingMode.EdgeInclusive) },
+                ProjectionBufferOptions.None
+            );
+            foreach (var ss in projectionBuffer.CurrentSnapshot.SourceSnapshots)
+            {
+                foreach (var line in ss.Lines)
                 {
-                    ITextSnapshot snapshot = TextBuffer.CurrentSnapshot;
-                    var whole = new SnapshotSpan (snapshot, 0, snapshot.Length);
-                    IElisionBuffer elisionBuffer = projectionBufferFactoryService?.CreateElisionBuffer
-                    (
-                        null,
-                        new NormalizedSnapshotSpanCollection (whole),
-                        ElisionBufferOptions.FillInMappingMode
-                    );
-                    SnapshotSpan snapshotSpan = new SnapshotSpan (TextBuffer.CurrentSnapshot, 0, TextBuffer.CurrentSnapshot.Length);
-                    IProjectionBuffer projectionBuffer = projectionBufferFactoryService?.CreateProjectionBuffer
-                    (
-                        null,
-                        new List<Object> { TextBuffer.CurrentSnapshot.CreateTrackingSpan (whole, SpanTrackingMode.EdgeInclusive) },
-                        ProjectionBufferOptions.None
-                    );
-                    foreach (var ss in projectionBuffer.CurrentSnapshot.SourceSnapshots)
-                    {
-                        foreach (var line in ss.Lines)
-                        {
-                        }
-                    }
-                    if (elisionBuffer != null)
-                        Logger?.InfoLine ($"elision buffer created");
-                    else
-                        Logger?.InfoLine ($"elision buffer not created");
-                    if (projectionBuffer != null)
-                        Logger?.InfoLine ($"projection buffer created");
-                    else
-                        Logger?.InfoLine ($"projection buffer not created");
                 }
             }
+            if (elisionBuffer != null)
+                Logger?.InfoLine ($"elision buffer created");
             else
-                Logger?.InfoLine ($"projection buffer factory not created");
+                Logger?.InfoLine ($"elision buffer not created");
+            if (projectionBuffer != null)
+                Logger?.InfoLine ($"projection buffer created");
+            else
+                Logger?.InfoLine ($"projection buffer not created");
         }
 
         private void WpfTextView_LayoutChanged (object sender, TextViewLayoutChangedEventArgs e)
@@ -818,8 +820,15 @@ namespace AnglrLangExtension
                     chunk = new AnglrBreakPointDBChunk ();
                 chunk.Changed = false;
                 if ((DictionaryItem = AnglrLangDictionary.GetItem (MagicNumber)) == null)
+                {
                     Logger?.WarnLine ($"Anglr file mismatch. Please load anglr file used to create debugged process");
-                Logger.InfoLine ($"connect request: magic nr. = {MagicNumber}, db chunk = {JsonConvert.SerializeObject (chunk)}");
+                    DbgFileName = await AnglrDbgDocumentViewListener.RegisterNewFileNameAsync (FileName);
+                }
+                else
+                {
+                    Logger.InfoLine ($"connect request: magic nr. = {MagicNumber}, db chunk = {JsonConvert.SerializeObject (chunk)}");
+                    DbgFileName = await AnglrDbgDocumentViewListener.RegisterNewFileNameAsync (DictionaryItem.Name);
+                }
 
                 return new AnglrDebuggerConnectResponse ()
                 {
@@ -907,6 +916,9 @@ namespace AnglrLangExtension
                 Logger?.InfoLine ($"break-point hit (null request)");
                 return;
             }
+
+            if (dbgBreakPointHitRequest.Connect)
+                return;
 
             GetPDASnapshotResponse = await Rpc.InvokeAsync<AnglrDebuggerGetPDASnapshotResponse>
             (

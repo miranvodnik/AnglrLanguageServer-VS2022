@@ -36,8 +36,9 @@ namespace AnglrLangExtension
     public partial class AnglrDebugPanelTab : UserControl, IAnglrClientSideDebuggerInvoker
     {
         private int sessionCounter;
-        private IAnglrLangService anglrLangService;
-        public IAnglrLogger Logger { get; private set; }
+        private IAnglrLangService AnglrLangService;
+        public IAnglrLogger Logger { get; }
+        public string FileName { get; }
 
         /// <summary>
         /// TabItem associated with specific process being debugged
@@ -56,7 +57,8 @@ namespace AnglrLangExtension
             InitializeComponent ();
 
             sessionCounter = 0;
-            this.anglrLangService = anglrLangService;
+            AnglrLangService = anglrLangService;
+            FileName = fileName;
             Logger = anglrLangService?.AnglrLogger ?? new VoidAnglrLogger ();
             Logger?.DebugLine ($"AnglrDebugPanelTab created ");
         }
@@ -81,7 +83,7 @@ namespace AnglrLangExtension
             AnglrDebugPanelTabSession anglrDebugPanelTabSession = null;
             await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync ();
             {
-                anglrDebugPanelTabSession = new AnglrDebugPanelTabSession (anglrLangService);
+                anglrDebugPanelTabSession = new AnglrDebugPanelTabSession (AnglrLangService, FileName);
                 TabItem tabItem = new TabItem ();
                 tabItem.Content = anglrDebugPanelTabSession;
                 tabItem.Header = $"session {++sessionCounter}";
