@@ -2466,10 +2466,10 @@ namespace AnglrLibrary
             }
         }
 
-        public RhsProductionNode GetProductionNode (string name)
+        public RhsProductionNode GetProductionNode (SymbolToken symbolToken)
         {
             RhsProductionNode prod = null;
-            m_prodlist.TryGetValue (new SymbolToken (name), out prod);
+            m_prodlist.TryGetValue (symbolToken, out prod);
             return prod;
         }
 

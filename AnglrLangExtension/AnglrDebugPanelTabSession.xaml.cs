@@ -84,7 +84,7 @@ namespace AnglrLangExtension
     [Name (PdaOutliningMargin.MarginName)]
     [MarginContainer (PredefinedMarginNames.Left)]
     [Order (After = PredefinedMarginNames.Glyph)]
-    [ContentType ("anglr-dbg")]
+    [ContentType (AnglrContentDefinition.AnglrDbgContentTypeDefinitionName)]
     [TextViewRole (PredefinedTextViewRoles.Document)]
     internal sealed class PdaOutliningMarginProvider : IWpfTextViewMarginProvider
     {
@@ -410,7 +410,7 @@ namespace AnglrLangExtension
     }
 
     [Export (typeof (IViewTaggerProvider))]
-    [ContentType ("anglr-dbg")]
+    [ContentType (AnglrContentDefinition.AnglrDbgContentTypeDefinitionName)]
     [TextViewRole (PredefinedTextViewRoles.Document)]
     [TagType (typeof (SpaceNegotiatingAdornmentTag))]
     [Name ("PdaInterLineSpaceTaggerProvider")]
@@ -688,8 +688,6 @@ namespace AnglrLangExtension
         {
             AnglrDbgDocumentViewListener.onDocumentCreated -= AnglrDbgDocumentViewListener_onDocumentCreated;
 
-            Logger?.InfoLine ($"*** OPENED ANGLR DBG FILE ***");
-
             WpfTextView = textView;
             TextBuffer = WpfTextView.TextBuffer;
             var anglrDbgContentType = anglrLangService.ContentTypeRegistryService.GetContentType (AnglrContentDefinition.AnglrDbgContentTypeDefinitionName);
@@ -702,6 +700,9 @@ namespace AnglrLangExtension
             WpfTextView.Options.SetOptionValue (DefaultTextViewOptions.ViewProhibitUserInputId, true);
             WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.LineNumberMarginId, true);
             WpfTextView.Options.SetOptionValue (DefaultTextViewHostOptions.OutliningMarginId, false);
+
+            string fileName = TextBuffer.GetFileName ();
+            Logger?.InfoLine ($"*** OPENED ANGLR DBG FILE {fileName} ***");
 
             layer = WpfTextView.GetAdornmentLayer (AnglrContentDefinition.PdaCellAdornmentLayerName);
 
@@ -819,16 +820,13 @@ namespace AnglrLangExtension
                 if (!AnglrBreakPointDB.Get (MagicNumber, out chunk))
                     chunk = new AnglrBreakPointDBChunk ();
                 chunk.Changed = false;
-                if ((DictionaryItem = AnglrLangDictionary.GetItem (MagicNumber)) == null)
-                {
-                    Logger?.WarnLine ($"Anglr file mismatch. Please load anglr file used to create debugged process");
-                    DbgFileName = await AnglrDbgDocumentViewListener.RegisterNewFileNameAsync (FileName);
-                }
-                else
+                if ((DictionaryItem = AnglrLangDictionary.GetItem (MagicNumber)) != null)
                 {
                     Logger.InfoLine ($"connect request: magic nr. = {MagicNumber}, db chunk = {JsonConvert.SerializeObject (chunk)}");
                     DbgFileName = await AnglrDbgDocumentViewListener.RegisterNewFileNameAsync (DictionaryItem.Name);
                 }
+                else
+                    Logger?.WarnLine ($"Anglr file mismatch. Please load anglr file used to create debugged process");
 
                 return new AnglrDebuggerConnectResponse ()
                 {

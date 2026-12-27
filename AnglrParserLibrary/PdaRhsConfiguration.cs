@@ -32,7 +32,8 @@ namespace AnglrLibrary
         [DataMember (Name = "origin")] public int StateOfOrigin { get; set; }
         [DataMember (Name = "states")] public List<int> States { get; set; }
         [DataMember (Name = "children")] public List<PdaRhsProduction> Children { get; set; }
-        [DataMember (Name = "reachable")] public bool Reachable { get; set; }
+        public int Slot { get; set; }
+
         public override string ToString ()
         {
             StringBuilder sb = new StringBuilder ();
@@ -62,50 +63,14 @@ namespace AnglrLibrary
 
         public void Display (IAnglrLogger logger, int depth)
         {
-            if (!Reachable)
-                return;
             int d = depth;
             string indent = "";
             while (d-- > 0)
                 indent += '.';
             logger?.InfoLine ($"\t\t{indent}{this}");
-            if (Children == null)
-                return;
             foreach (var child in Children)
                 child.Display (logger, depth + 1);
         }
-
-        public PdaRhsProduction Optimize (PdaRhsProduction parent)
-        {
-            foreach (var child in Children)
-            {
-                child.Optimize (this);
-            }
-
-            if ((parent != null) && (PdaRhsProductionComparer.Compare (parent, this) == 0))
-            {
-                parent.Children = Children;
-                parent.States = States;
-                parent.DotPosition = DotPosition;
-            }
-            return this;
-        }
-    }
-
-    public static class PdaRhsProductionComparer
-    {
-        private static PdaRhsProductionComparerClass comparer = new PdaRhsProductionComparerClass ();
-        public static int Compare (PdaRhsProduction x, PdaRhsProduction y) => comparer.Compare (x, y);
-    }
-
-    public class PdaRhsProductionComparerClass : IComparer<PdaRhsProduction>
-    {
-        public int Compare (PdaRhsProduction x, PdaRhsProduction y) =>
-            (x.ProductionNumber != y.ProductionNumber) ?
-            (x.ProductionNumber - y.ProductionNumber) :
-            (x.StateOfOrigin != y.StateOfOrigin) ?
-            (x.StateOfOrigin - y.StateOfOrigin) :
-            0;
     }
 
     [DataContract]
@@ -118,248 +83,17 @@ namespace AnglrLibrary
         [DataMember (Name = "id")] public int Id { get; set; }
     }
 
-    public class PdaRhsConfiguration : IEnumerable<RhsNode>, IEnumerator<RhsNode>
+    public class PdaRhsProductionComparerClass : IComparer<PdaRhsProduction>
     {
-        public RhsProduction RhsProduction { get; }
-        public int DotPosition { get; }
-        public int OriginState { get; }
-        public PdaRhsConfiguration Parent { get; set; }
-        public List<PdaRhsConfiguration> Children { get; private set; }
-        public List<int> States { get; set; }
-
-        private rhslist _rhsNodes => RhsProduction.rhsNodes;
-        private int _position;
-        private PdaRhsGlobalConfigurationComparer _rhsGlobalConfigurationComparer;
-
-        public int Size => _rhsNodes.Count;
-        public bool AtEnd => DotPosition >= Size;
-        public RhsNode DotNode => AtEnd ? null : _rhsNodes [DotPosition];
-        public RhsNode Current => (_position < Size) ? _rhsNodes [_position] : null;
-
-        object IEnumerator.Current => Current;
-
-        public bool Reachable { get; set; }
-        public bool LastState { get; set; }
-        public int RecursionCounter { get; set; }
-        public static int RecursionCounterControl { get; set; }
-
-        public PdaRhsConfiguration (RhsProduction rhsProduction, int dotPosition, int originState)
-        {
-            RhsProduction = rhsProduction;
-            DotPosition = dotPosition;
-            OriginState = originState;
-            _position = -1;
-            _rhsGlobalConfigurationComparer = new PdaRhsGlobalConfigurationComparer ();
-            Children = new List<PdaRhsConfiguration> ();
-            States = new List<int> ();
-        }
-
-        public PdaRhsConfiguration Next ()
-        {
-            PdaRhsConfiguration configuration = new PdaRhsConfiguration (RhsProduction, DotPosition + 1, OriginState);
-            configuration.States = States.Select (x => x).ToList ();
-            return configuration;
-        }
-        public PdaRhsConfiguration Previous () => new PdaRhsConfiguration (RhsProduction, DotPosition - 1, OriginState);
-
-        public IEnumerator<RhsNode> GetEnumerator ()
-        {
-            Reset ();
-            return this;
-        }
-
-        IEnumerator IEnumerable.GetEnumerator () => GetEnumerator ();
-
-        public bool MoveNext () => ++_position < Size;
-
-        public void Reset () => _position = -1;
-
-        public void Dispose ()
-        {
-        }
-
-        public PdaRhsProduction Convert ()
-        {
-            if (RecursionCounter >= RecursionCounterControl)
-                return null;
-            RecursionCounter = RecursionCounterControl;
-            if (!Reachable)
-                return null;
-            return new PdaRhsProduction ()
-            {
-                SymbolToken = new PdaSymbolToken ()
-                {
-                    Name = RhsProduction.symbolToken.name,
-                    Synonym = RhsProduction.symbolToken.alias?.name,
-                    CorrectName = RhsProduction.symbolToken.correctName,
-                    Declarator = RhsProduction.symbolToken.declarator,
-                    Id = RhsProduction.symbolToken.id,
-                },
-                ProductionNumber = RhsProduction.productionNumber,
-                Nodes = RhsProduction.rhsNodes.Select (rhsNode => new PdaSymbolToken ()
-                {
-                    Name = rhsNode.symbolToken.name,
-                    Synonym = RhsProduction.symbolToken.alias?.name,
-                    CorrectName = rhsNode.symbolToken.correctName,
-                    Declarator = rhsNode.symbolToken.declarator,
-                    Id = rhsNode.symbolToken.id,
-                }).ToList (),
-                DotPosition = this.DotPosition,
-                StateOfOrigin = this.OriginState,
-                Reachable = this.Reachable,
-                States = this.States.Select (x => x).ToList (),
-                Children = this.Children.Select (child => child.Convert ()).Where (child => child != null).ToList ()
-            };
-        }
-
-        public override string ToString ()
-        {
-            StringBuilder sb = new StringBuilder ();
-            sb.Append ($"{RhsProduction.symbolToken.name} ({RhsProduction.productionNumber}):");
-            bool reduction = true;
-            int rhsPosition = 0;
-            foreach (var node in _rhsNodes)
-            {
-                if (rhsPosition < States.Count)
-                {
-                    sb.Append ($" ({States [rhsPosition]})");
-                }
-                if (rhsPosition++ == DotPosition)
-                {
-                    sb.Append ($" .");
-                    reduction = false;
-                }
-                sb.Append ($" {node.symbolToken.name}");
-            }
-            if (reduction)
-            {
-                sb.Append ($" .");
-                reduction = false;
-            }
-            return sb.ToString ();
-        }
-
-        public void Display (IAnglrLogger logger, int depth)
-        {
-            string indent = "";
-            while (depth-- > 0)
-                indent += ' ';
-            logger?.InfoLine ($"\t\t{indent}{this}");
-        }
-
-        public void DisplayChildren (IAnglrLogger logger, int depth)
-        {
-            if (RecursionCounter >= PdaRhsConfiguration.RecursionCounterControl)
-                return;
-            RecursionCounter = PdaRhsConfiguration.RecursionCounterControl;
-            Display (logger, depth);
-            foreach (var child in Children)
-                child.DisplayChildren (logger, depth + 1);
-        }
-
-        public bool Check ()
-        {
-            bool success = false;
-            if (RecursionCounter >= PdaRhsConfiguration.RecursionCounterControl)
-                return Reachable;
-            RecursionCounter = PdaRhsConfiguration.RecursionCounterControl;
-            if (Children == null)
-                return Reachable = LastState;
-            success = LastState;
-            foreach (var child in Children)
-                success = success || child.Check ();
-            return Reachable = success;
-        }
+        public int Compare (PdaRhsProduction x, PdaRhsProduction y) =>
+            (x.Slot != y.Slot) ? (x.Slot - y.Slot) :
+            (x.ProductionNumber != y.ProductionNumber) ? (x.ProductionNumber - y.ProductionNumber) :
+            0;
     }
 
-    public class PdaRhsConfigurationComparer : IComparer<PdaRhsConfiguration>
+    public class PdaRhsProductionSet : SortedSet<PdaRhsProduction>
     {
-        public int Compare (PdaRhsConfiguration x, PdaRhsConfiguration y) =>
-            (x == null) ? ((y == null) ? 0 : -1) : (y == null) ? 1 :
-            (x.Size != y.Size) ? (x.Size - y.Size) :
-            (x.RhsProduction.productionNumber != y.RhsProduction.productionNumber) ?
-                (x.RhsProduction.productionNumber - y.RhsProduction.productionNumber) :
-                (x.OriginState != y.OriginState) ? (x.OriginState - y.OriginState) :
-                x.AtEnd ? (y.AtEnd ? 0 : -1) : (y.AtEnd ? 1 : x.DotPosition - y.DotPosition);
-    }
-
-    public class PdaRhsGlobalConfigurationComparer : IComparer<PdaRhsConfiguration>
-    {
-        public int Compare (PdaRhsConfiguration x, PdaRhsConfiguration y) =>
-            (x == null) ? ((y == null) ? 0 : -1) : (y == null) ? 1 :
-            (x.Size != y.Size) ? (x.Size - y.Size) :
-            (x.RhsProduction.productionNumber != y.RhsProduction.productionNumber) ?
-                (x.RhsProduction.productionNumber - y.RhsProduction.productionNumber) :
-                (x.OriginState - y.OriginState);
-    }
-
-    public class PdaRhsStateConfigSet : SortedSet<PdaRhsConfiguration>
-    {
-        public PdaRhsStateConfigSet () : base (new PdaRhsConfigurationComparer ()) { }
-        public void Display (IAnglrLogger logger)
-        {
-            foreach (var item in this)
-                item.Display (logger, 0);
-        }
-    }
-
-    public class PdaStackConfigSet : Dictionary<int, PdaRhsStateConfigSet>
-    {
-        public PdaRhsProduction GetRootPdaProductions ()
-        {
-            foreach (var stateCfg in this)
-            {
-                foreach (var cfg in stateCfg.Value)
-                {
-                    if (cfg.RhsProduction.symbolToken.index != 0)
-                        continue;
-                    ++PdaRhsConfiguration.RecursionCounterControl;
-                    return cfg.Convert ().Optimize (null);
-                }
-                break;
-            }
-            return null;
-        }
-
-        public void Display (IAnglrLogger logger)
-        {
-            foreach (var item in this)
-            {
-                logger?.InfoLine ($"state {item.Key}");
-                item.Value.Display (logger);
-            }
-        }
-    }
-    public class PdaSnapshotConfigSet : Dictionary<int, PdaStackConfigSet>
-    {
-        public List<PdaRhsProduction> GetRootPdaProductions ()
-        {
-            List<PdaRhsProduction> productions = new List<PdaRhsProduction> ();
-            foreach (var pdaSet in this)
-            {
-                foreach (var stateCfg in pdaSet.Value)
-                {
-                    foreach (var cfg in stateCfg.Value)
-                    {
-                        if (cfg.RhsProduction.symbolToken.index != 0)
-                            continue;
-                        ++PdaRhsConfiguration.RecursionCounterControl;
-                        productions.Add (cfg.Convert ().Optimize (null));
-                    }
-                    break;
-                }
-            }
-            return productions;
-        }
-
-        public void Display (IAnglrLogger logger)
-        {
-            foreach (var item in this)
-            {
-                logger?.InfoLine ($"PDA {item.Key}");
-                item.Value.Display (logger);
-            }
-        }
+        public PdaRhsProductionSet () : base (new PdaRhsProductionComparerClass ()) { }
     }
 
     public class AsnLogger : AnglrLoggerBase
@@ -415,107 +149,167 @@ namespace AnglrLibrary
             AnglrCompiler = anglrCompiler;
         }
 
-        public PdaStackConfigSet GetPdaStackSnapshot (int [] stateStack)
+        public List<PdaRhsProduction> [] TraversePDA (int [] stateStack, int depth, PdaRhsProductionSet stateCfgSet)
         {
-            PdaStackConfigSet configSets = new PdaStackConfigSet ();
+            if (depth >= stateStack.Length)
+                return null;
+            List<PdaRhsProduction> [] cfgSet = TraversePDA (stateStack, depth + 1, stateCfgSet);
 
-            int stackDepth = stateStack.Length;
+            int stateNr = stateStack [depth];
+            RhsState rhsState = GrammarStatesGenerator.GetRhsState (stateNr);
 
-            var rhsStates = stateStack.Select (state => GrammarStatesGenerator.GetRhsState (state)).ToList ();
-            rhsStates.Add (null);
-
-            // *** COLLECT ***
-            for (int i = 0; i < stackDepth; ++i)
+            if (cfgSet == null)
             {
-                int stateNr = stateStack [i];
-                PdaRhsStateConfigSet transitions = new PdaRhsStateConfigSet ();
-                configSets [i] = transitions;
-                RhsState rhsState = rhsStates [i];
-                rhscfgset core = rhsState.m_core;
-                closurelist closure = rhsState.m_closure;
-
-                foreach (var element in core.Values)
+                cfgSet = new List<PdaRhsProduction> [depth];
+                for (int index = 0; index < depth; ++index)
+                    cfgSet [index] = new List<PdaRhsProduction> ();
+                foreach (var cfg in rhsState.m_core)
                 {
-                    RhsProduction production = element.rhsProduction;
-                    PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, element.rhsIterator.position, stateStack [i - element.rhsIterator.position]);
-                    transitions.Add (configuration);
-                    for (int j = i - element.rhsIterator.position; j <= i; ++j)
-                        configuration.States.Add (stateStack [j]);
-                }
-                foreach (var element in closure.Values)
-                {
-                    RhsProductionNode productionNode = element.rhsProductionNode;
-                    foreach (var production in productionNode.Productions)
+                    RhsConfiguration rhsConfiguration = cfg.Value;
+                    rhsenumerator rhsEnumerator = rhsConfiguration.rhsIterator;
+                    RhsProduction rhsProduction = rhsConfiguration.rhsProduction;
+                    int position = rhsEnumerator.position;
+                    PdaRhsProduction pdaRhsConfiguration = CreatePdaRhsProduction (stateStack, depth, position, rhsProduction);
+                    if (stateCfgSet.Add (pdaRhsConfiguration))
                     {
-                        PdaRhsConfiguration configuration = new PdaRhsConfiguration (production, 0, stateNr);
-                        transitions.Add (configuration);
-                        configuration.States.Add (stateNr);
+                        cfgSet [depth - position].Add (pdaRhsConfiguration);
+                        pdaRhsConfiguration.States = stateStack.Select (state => state).Where ((state, index) => (index >= depth - position) && (index <= depth)).ToList ();
                     }
                 }
+                return cfgSet;
             }
 
-            // *** CONNECT ***
-            int index = stackDepth;
-            bool lastState = true;
-            while (--index > 0)
+            List<PdaRhsProduction> cfgList = cfgSet [depth];
+            if (cfgList.Count <= 0)
+                return cfgSet;
+
+            foreach (var cfg in cfgList.ToArray ())
             {
-                int currentStateNr = stateStack [index];
-                int previousStateNr = stateStack [index - 1];
-                PdaRhsStateConfigSet currentSet = configSets [index];
-                PdaRhsStateConfigSet previousSet = configSets [index - 1];
-                foreach (var configuration in currentSet)
+                if (ConnectionToCore (cfg))
+                    ;
+            }
+
+            bool ConnectionToCore (PdaRhsProduction production)
+            {
+                int counter = 0;
+                PdaSymbolToken syntaxRuleName = production.SymbolToken;
+                foreach (var coreCfg in rhsState.m_core)
                 {
-                    configuration.LastState = lastState;
-                    PdaRhsConfiguration previousConfig = configuration.Previous ();
-                    SortedSet<PdaRhsConfiguration> resultSet = previousSet.GetViewBetween (previousConfig, previousConfig);
-                    if (resultSet.Count <= 0)
+                    RhsConfiguration rhsConfiguration = coreCfg.Value;
+                    rhsenumerator iterator = rhsConfiguration.rhsIterator;
+                    if (iterator.atEnd)
                         continue;
-                    resultSet.First ().Children.Add (configuration);
-                }
-                lastState = false;
-                List<PdaRhsConfiguration> previousList = previousSet.Select (x => x).ToList ();
-                foreach (var configuration in previousList)
-                {
-                    if (configuration.DotPosition > 0)
+                    RhsNode rhsNode = iterator.currentRhsNode;
+                    if (syntaxRuleName.Id != rhsNode.symbolToken.id)
                         continue;
-                    SymbolToken symbolToken = configuration.RhsProduction.symbolToken;
-                    foreach (var previousConfig in previousSet)
+                    RhsProduction rhsProduction = rhsConfiguration.rhsProduction;
+                    int position = iterator.position;
+                    PdaRhsProduction pdaRhsConfiguration = CreatePdaRhsProduction (stateStack, depth, position, rhsProduction);
+                    if (stateCfgSet.Add (pdaRhsConfiguration))
                     {
-                        if (previousConfig.AtEnd)
+                        cfgSet [depth - position].Add (pdaRhsConfiguration);
+                        pdaRhsConfiguration.States = stateStack.Select (state => state).Where ((state, index) => (index >= depth - position) && (index <= depth)).ToList ();
+                        pdaRhsConfiguration.Children.Add (production);
+                    }
+                    counter++;
+                }
+                if (counter > 0)
+                    return true;
+                foreach (var closure in rhsState.m_closure)
+                {
+                    RhsClosureElt rhsClosureElt = closure.Value;
+                    RhsProductionNode rhsProductionNode = rhsClosureElt.rhsProductionNode;
+                    foreach (var rhsProduction in rhsProductionNode.Productions)
+                    {
+                        rhslist rhsNodes = rhsProduction.rhsNodes;
+                        if (rhsNodes.Count <= 0)
                             continue;
-                        if (previousConfig.DotNode.symbolToken.id != symbolToken.id)
+                        RhsNode rhsNode = rhsNodes [0];
+                        if (rhsNode.symbolToken.id != syntaxRuleName.Id)
                             continue;
-                        previousConfig.Children.Add (configuration);
+                        bool added = false;
+                        PdaRhsProduction clsCfg = CreatePdaRhsProduction (stateStack, depth, 0, rhsProduction);
+                        if (stateCfgSet.GetViewBetween (clsCfg, clsCfg).Count <= 0)
+                        {
+                            stateCfgSet.Add (clsCfg);
+                            if (!ConnectionToCore (clsCfg))
+                                continue;
+                            added = true;
+                        }
+                        if (added)
+                        {
+                            cfgSet [depth].Add (clsCfg);
+                            clsCfg.States = stateStack.Select (state => state).Where ((state, index) => (index >= depth) && (index <= depth)).ToList ();
+                            clsCfg.Children.Add (production);
+                        }
+                        ++counter;
                     }
                 }
+                return counter > 0;
             }
 
-            // *** OPTIMIZE ***
-            {
-                PdaRhsStateConfigSet transitions = configSets [0];
-                foreach (var transition in transitions)
-                {
-                    if (transition.RhsProduction.symbolToken.index != 0)
-                        continue;
-                    ++PdaRhsConfiguration.RecursionCounterControl;
-                    transition.Check ();
-                }
-            }
-
-            return configSets;
+            return cfgSet;
         }
 
-        public List<PdaRhsProduction> AnalyzeParserPDAStacks (stackset stackSet)
+        public PdaRhsProduction GetTopProduction (List<PdaRhsProduction> [] cfgSet)
         {
-            PdaSnapshotConfigSet pdaSnapshot = new PdaSnapshotConfigSet ();
+            if (cfgSet == null)
+                return null;
+            if (cfgSet.Length <= 0)
+                return null;
+            List<PdaRhsProduction> cfgList = cfgSet [0];
+            foreach (var cfg in cfgList)
+            {
+                if (cfg.SymbolToken.Name == "$start")
+                    return cfg;
+            }
+            return null;
+        }
+
+        private static PdaRhsProduction CreatePdaRhsProduction (int [] stateStack, int index, int position, RhsProduction rhsProduction)
+        {
+            SymbolToken productionNodeName = rhsProduction.symbolToken;
+            return new PdaRhsProduction ()
+            {
+                SymbolToken = new PdaSymbolToken ()
+                {
+                    Name = productionNodeName.name,
+                    CorrectName = productionNodeName.correctName,
+                    Declarator = productionNodeName.declarator,
+                    Id = productionNodeName.id,
+                },
+                ProductionNumber = rhsProduction.productionNumber,
+                Nodes = rhsProduction.rhsNodes.Select (rhsNode => new PdaSymbolToken ()
+                {
+                    Name = rhsNode.symbolToken.name,
+                    CorrectName = rhsNode.symbolToken.correctName,
+                    Declarator = rhsNode.symbolToken.declarator,
+                    Id = rhsNode.symbolToken.id,
+                }).ToList (),
+                DotPosition = position,
+                StateOfOrigin = stateStack [index - position],
+                Slot = index - position,
+                States = stateStack.SkipWhile ((_, i) => i < index - position).ToList (),
+                Children = new List<PdaRhsProduction> ()
+            };
+        }
+
+        public void AnalyzeParserPDAStacks (stackset stackSet)
+        {
+            Logger?.InfoLine ($"*** DISPLAY PDA ***");
             foreach (var stack in stackSet)
             {
                 intstack intstack = stack.stateStack;
-                pdaSnapshot [stack.stackCounter] = GetPdaStackSnapshot
-                        (intstack.ToArray ().Take (intstack.stackDepth).ToArray ());
+                int [] stateStack = intstack.ToArray ().Take (intstack.stackDepth).ToArray ();
+                PdaRhsProductionSet prodSet;
+                List<PdaRhsProduction> [] cfgSet = TraversePDA (stateStack, 0, prodSet = new PdaRhsProductionSet ());
+                Logger?.InfoLine ($"*** PDA {stack.stackCounter} ***");
+                foreach (var cfg in cfgSet [0])
+                {
+                    if (cfg.SymbolToken.Name == "$start")
+                        cfg.Display (Logger, 0);
+                }
             }
-
-            return pdaSnapshot.GetRootPdaProductions ();
         }
 
         public void InvokeAnglrCompiler ()

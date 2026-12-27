@@ -1509,7 +1509,7 @@ namespace AnglrLSPServerProcess
                         StackNumber = stackInfo.StackNumber,
                         JsonData = JsonConvert.SerializeObject
                         (
-                            pdaWorker?.GetPdaStackSnapshot (stackInfo.StateNumbers)?.GetRootPdaProductions(),
+                            pdaWorker?.GetTopProduction (pdaWorker?.TraversePDA (stackInfo.StateNumbers, 0, new PdaRhsProductionSet ())),
                             settings
                         )
                     }

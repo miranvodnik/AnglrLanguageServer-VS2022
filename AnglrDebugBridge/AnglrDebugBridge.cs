@@ -483,6 +483,16 @@ namespace AnglrDebuggerBridge
                     AnglrDebuggerClientStream.Dispose ();
                     return;
                 }
+                if (!anglrDebuggerConnectResponse.Valid)
+                {
+                    Log (AnglrLogLevel.Warn, $"<AnglrDebuggerServerBridge>: debugged process was rejected by debugger process because");
+                    Log (AnglrLogLevel.Warn, $"                             magic numbers between source anglr file");
+                    Log (AnglrLogLevel.Warn, $"                             and the one used to create this process do not agree.");
+                    Log (AnglrLogLevel.Warn, $"                             Files should be literally equal not only functionally.");
+                    Log (AnglrLogLevel.Warn, $"                             Try to recompile this process using anglr file used by debugger");
+                    AnglrDebuggerClientStream.Dispose ();
+                    return;
+                }
                 if (anglrDebuggerConnectResponse.BreakPointDB != null)
                 {
                     Log (AnglrLogLevel.Info, $"BreakPointDB = {anglrDebuggerConnectResponse.BreakPointDB}");
