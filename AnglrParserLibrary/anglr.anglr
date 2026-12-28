@@ -58,6 +58,8 @@
 	%regex
 	{
 		empty         %[ \t]*empty
+		priority      %[ \t]*prio(rity)?
+		associativity %[ \t]*assoc(iativity)?
 		classifier    %[ \t]*c(lassifier)?
 		use           %[ \t]*u(se)?
 		terminal      %[ \t]*t(erminal)?
@@ -67,8 +69,6 @@
 		scanner       %[ \t]*s(canner)?
 		lexer         %[ \t]*l(exer)?
 		parser        %[ \t]*p(arser)?
-		priority      %[ \t]*prio(rity)?
-		associativity %[ \t]*assoc(iativity)?
 		skip          skip
 		ttoken        terminal
 		revent        event
@@ -494,6 +494,10 @@
 		terminal <inv asterisk>
 {inv-slash}
 		terminal <inv slash>
+{priority}
+		terminal <priority>
+{associativity}
+		terminal <associativity>
 {empty}
 		terminal <empty>
 {classifier}
@@ -516,10 +520,6 @@
 		terminal <lexer>
 {parser}
 		terminal <parser>
-{priority}
-		terminal <priority>
-{associativity}
-		terminal <associativity>
 {identifier}
 		terminal <identifier>
 {cstring}

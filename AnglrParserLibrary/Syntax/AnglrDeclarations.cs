@@ -149,6 +149,8 @@ namespace Anglr.Declarations
 			public const string inv_asterisk = @"\~\*";
 			public const string inv_slash = @"\~\/";
 			public const string empty = @"%[ \t]*empty";
+			public const string priority = @"%[ \t]*prio(rity)?";
+			public const string associativity = @"%[ \t]*assoc(iativity)?";
 			public const string classifier = @"%[ \t]*c(lassifier)?";
 			public const string use = @"%[ \t]*u(se)?";
 			public const string terminal = @"%[ \t]*t(erminal)?";
@@ -158,8 +160,6 @@ namespace Anglr.Declarations
 			public const string scanner = @"%[ \t]*s(canner)?";
 			public const string lexer = @"%[ \t]*l(exer)?";
 			public const string parser = @"%[ \t]*p(arser)?";
-			public const string priority = @"%[ \t]*prio(rity)?";
-			public const string associativity = @"%[ \t]*assoc(iativity)?";
 			public const string skip = @"skip";
 			public const string ttoken = @"terminal";
 			public const string revent = @"event";
