@@ -133,11 +133,11 @@ namespace AnglrLangExtension
     }
     public class PDAStackCellComparer : IComparer<AnglrDebuggerGetPDAStackCell>
     {
-        public bool CompareStates {  get; set; }
+        public bool CompareStates { get; set; }
         public PDAStackCellComparer (bool compareStates = true) => CompareStates = compareStates;
         public int Compare (AnglrDebuggerGetPDAStackCell x, AnglrDebuggerGetPDAStackCell y)
         {
-            if(CompareStates)
+            if (CompareStates)
             {
                 if (x.Code != y.Code)
                     return x.Code - y.Code;
@@ -190,35 +190,34 @@ namespace AnglrLangExtension
         public void Refresh (AnglrDebuggerGetPDAStack pdaSnapshot, bool create)
         {
             if (create)
-                PDAStackCells = new ObservableCollection<AnglrDebuggerGetPDAStackCell> (pdaSnapshot.PDAStackCells);
-            else
             {
-                int count = PDAStackCells.Count;
-                foreach (var cell in pdaSnapshot.PDAStackCells)
-                {
-                    if (count-- > 0)
-                        continue;
-                    PDAStackCells.Add (cell);
-                }
+                // fresh (initial) collection
+                PDAStackCells = new ObservableCollection<AnglrDebuggerGetPDAStackCell> (pdaSnapshot.PDAStackCells);
                 return;
-                count = 0;
-                PDAStackCellComparer cmp = new PDAStackCellComparer ();
-                IEnumerator<AnglrDebuggerGetPDAStackCell> oldEnum = PDAStackCells.GetEnumerator ();
-                System.Collections.IEnumerator newEnum = pdaSnapshot.PDAStackCells.GetEnumerator ();
-                while (newEnum.MoveNext () && oldEnum.MoveNext ())
-
-                {
-                    AnglrDebuggerGetPDAStackCell newItem = newEnum.Current as AnglrDebuggerGetPDAStackCell;
-                    AnglrDebuggerGetPDAStackCell oldItem = oldEnum.Current;
-                    if (cmp.Compare (newItem, oldItem) != 0)
-                        break;
-                    ++count;
-                }
-                while (PDAStackCells.Count > count)
-                    PDAStackCells.RemoveAt (count);
-                while (pdaSnapshot.PDAStackCells.Length > count)
-                    PDAStackCells.Add (pdaSnapshot.PDAStackCells [count++]);
             }
+
+            PDAStackCellEqualityComparer comparer = new PDAStackCellEqualityComparer ();
+            IEnumerator<AnglrDebuggerGetPDAStackCell> cellsEnumerator = PDAStackCells.GetEnumerator ();
+
+            // leave contiguous list of top collection members which are equal
+            // to contiguous list of top members of new collection intact
+            int index;
+            for
+            (
+                index = 0;
+                (index < pdaSnapshot.PDAStackCells.Length) &&
+                cellsEnumerator.MoveNext () &&
+                comparer.Equals (pdaSnapshot.PDAStackCells [index], cellsEnumerator.Current);
+                index++
+            ) ;
+
+            // delete all other collection members
+            while (PDAStackCells.Count > index)
+                PDAStackCells.RemoveAt (index);
+
+            // insert all other new members
+            while (index < pdaSnapshot.PDAStackCells.Length)
+                PDAStackCells.Add (pdaSnapshot.PDAStackCells [index++]);
         }
 
         private void pdaList_SelectionChanged (object sender, SelectionChangedEventArgs e)

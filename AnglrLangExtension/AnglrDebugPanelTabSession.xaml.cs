@@ -1013,7 +1013,7 @@ namespace AnglrLangExtension
                     else
                     {
                         viewerTab = tabItem.Content as AnglrPDASnapshotViewerTab;
-                        viewerTab.Refresh (stack, true);
+                        viewerTab.Refresh (stack, false);
                     }
                     newTabItems [stack.PDAStackId] = tabItem;
 
